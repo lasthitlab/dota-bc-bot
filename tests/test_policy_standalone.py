@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 import sys
 import unittest
 
@@ -71,12 +72,13 @@ def make_synthetic_batch(rng, B, T, U=16, K=8, NA=12, n_ab=16, n_mod=20):
 
 class StandaloneTest(unittest.TestCase):
     def test_no_dotabc_dependency(self):
-        import dotapolicy  # noqa: F401
+        # in a fresh interpreter: other tests in the same run import dotabc themselves
+        code = ("import sys, dotapolicy; "
+                "print([m for m in sys.modules if m == 'dotabc' or m.startswith('dotabc.')])")
+        out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout.strip()
+        self.assertEqual(out, "[]", f"dotapolicy unexpectedly imported dotabc: {out}")
 
-        loaded = [m for m in sys.modules if m == "dotabc" or m.startswith("dotabc.")]
-        self.assertEqual(loaded, [], f"dotapolicy unexpectedly imported dotabc: {loaded}")
-
-    def test_explicit_tables_forward_stack_and_fast10(self):
+    def test_explicit_tables_forward(self):
         import jax
         from dotapolicy import MidLanePolicy, ModelArgs
 
@@ -84,8 +86,8 @@ class StandaloneTest(unittest.TestCase):
         rng = np.random.default_rng(0)
         X, G, M, abmod = make_synthetic_batch(rng, B=2, T=12)
 
-        for enc_type in ("stack", "fast10"):
-            args = ModelArgs(width=32, layers=2, latents=2, tattn=2, tattn_heads=2, band=8, layout="dense", enc_type=enc_type)
+        for enc_type in ("fast10",):
+            args = ModelArgs(width=32, layers=2, latents=4, tattn=2, tattn_heads=2, band=8, layout="dense", enc_type=enc_type)
             pol = MidLanePolicy(args, jax.random.PRNGKey(0), items=0, abmod=(17, 20), rune_targets=2, tables=tables)
             out = pol.forward(X, G, M, attn="einsum", abmod=abmod, layout="dense")
             self.assertEqual(out.type_logits.shape, (2, 12, 6))

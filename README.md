@@ -19,7 +19,7 @@
 1. [Introduction](#1-introduction)
 2. [Dataset](#2-dataset)
 3. [Quick Start](#3-quick-start)
-4. [Documentation](#4-documentation)
+4. [Architecture & File Structure](#4-architecture--file-structure)
 5. [License](#5-license)
 6. [Citation](#6-citation)
 7. [Contact](#7-contact)
@@ -29,7 +29,7 @@
 We release a dataset and the training code for a Dota 2 mid-lane policy learned purely by behaviour cloning from
 human replays. Each step pairs what a bot is allowed to observe (the intersection of what a replay records and what
 the game's bot API exposes, under the team's own fog of war) with the order the human player gave. The policy is a
-small transformer over unit, ability, item and modifier tokens with a causal temporal core, and it exports to a weight
+small network over unit, ability, item and modifier tokens with a causal temporal core, and it exports to a weight
 file compact enough to run inside the game's own Lua bot runtime.
 
 - **MidDuel, all 127 heroes, patches 7.42 and 7.42a**: 272,112 episodes from 136,056 public high-MMR ranked matches,
@@ -75,14 +75,20 @@ uv sync --extra gpu     # GPU machine
 ### Training and export
 
 ```bash
-# train the W64 recipe on one or more conversion directories
-uv run python scripts/train.py --config configs/w64.json --data DIR --steps 20000 --out out/model.txt --metrics out/m.json
+# a few MidDuel packs (see 2. Dataset)
+hf download lasthitlab/MidDuel --repo-type dataset --local-dir data/MidDuel --include "pack_raw/00000*" "pack_labels/00000*"
 
-# export the weight file the in-game runtime reads
+# train the W64 recipe; --out writes model.txt (+ _inputs.txt, _items.txt, _game.json) for the in-game runtime
+uv run python scripts/train.py --config configs/w64.json --data data/MidDuel/pack_raw --labels data/MidDuel/pack_labels \
+    --steps 20000 --out out/model.txt --metrics out/m.json
+
+# optional: the same weights in bf16 binary form
 uv run python scripts/export.py out/model.txt out/model.bin
 ```
 
-Flags given after `--config` override the recipe's values. The temporal core uses cuDNN attention on GPU and an exact einsum path on CPU (`--attn auto`, the default; force one
+The released model's two runs (70k WSD updates, then a 10k cooldown) are in
+[docs/training.md](docs/training.md#the-released-model); [dota-workshop](https://github.com/lasthitlab/dota-workshop)
+turns `model.txt` into the bot's Lua files. Flags given after `--config` override the recipe's values. The temporal core uses cuDNN attention on GPU and an exact einsum path on CPU (`--attn auto`, the default; force one
 with `--attn cudnn` or `--attn einsum`).
 
 ### Relabeling a Track Store
@@ -104,7 +110,7 @@ The frozen vocabularies and per-build game tables come from [dota-tables](https:
 ### Tests
 
 ```bash
-JAX_PLATFORMS=cpu uv run python -m unittest discover -s tests
+JAX_PLATFORMS=cpu uv run --extra test pytest tests
 ```
 
 The test chain trains for two updates on a tiny fixture, exports, reloads and checks that the re-export is
@@ -117,11 +123,12 @@ flowchart LR
     TS["dota-parse Track Store<br/>(u/m/a/g + orders/swings)"] --> LAB["dotabc.labels<br/>clean.py -> relabel.py<br/>(small_*.npz + h)"]
     TS --> DATA["dotabc.data<br/>WholeStream + streams.py<br/>(mmap + GPU JIT expand)"]
     LAB --> DATA
-    DATA --> MOD["dotabc.models<br/>TokenStack -> Banded Core<br/>-> Action Heads"]
+    DATA --> MOD["dotapolicy<br/>fast10 encoder -> Banded Core<br/>-> Action Heads"]
     MOD --> TRN["dotabc.training<br/>train.py -> export.py<br/>(model.txt / model.bin)"]
 ```
 
 - [docs/spec.md](docs/spec.md): the dataset format, the model inputs and the heads.
+- [docs/pack.md](docs/pack.md): the `dotapack` file format of the released packs.
 - [docs/training.md](docs/training.md): the recipe, the loss, the split, the outputs and the attention kernels.
 
 ### File structure
@@ -129,11 +136,12 @@ flowchart LR
 ```text
 .
 ├── configs/
-│   ├── w64.json                 # W64 recipe (the released model)
-│   ├── w384.json                # Same recipe at width 384
+│   ├── w64.json                 # W64 recipe (the released model, fast10 encoder)
+│   ├── w384.json                # Same recipe at width 384 (not trained for the release)
 │   └── modifier_inputs.json     # Modifier subset fed to the model
 ├── docs/
 │   ├── spec.md                  # Dataset format, model inputs and heads
+│   ├── pack.md                  # dotapack v1, the released packs' format
 │   └── training.md              # Recipe, loss, split, outputs, kernel parity
 ├── dotabc/
 │   ├── types.py                 # Named data structures (ActionLabels, CastLabels, StepObs)
@@ -150,16 +158,26 @@ flowchart LR
 │   │   ├── convert.py           # Track-stream encoder & merge
 │   │   ├── traj.py              # Track-stream helpers, sidecars & producer metadata
 │   │   └── whole.py             # Block cutting (BLOCK=300) & world-frame view
-│   ├── data/                    # 2. Dataset & GPU stream decoding
+│   ├── data/                    # 2. Dataset & stream decoding
 │   │   ├── dataset.py           # WholeStream loader, crop grid, stored split, direction labels
-│   │   ├── streams.py           # Track-Delta gather & GPU JIT decode/expand
+│   │   ├── pack.py              # dotapack v1 reader / writer, local pack cache
+│   │   ├── store.py, framestore.py  # Directory and per-block (libzstd) views of a store
+│   │   ├── streams.py           # Track-Delta gather & JIT decode/expand
+│   │   ├── expand_cpu.py        # C++ OpenMP host expander (_expand_cpu.cpp)
 │   │   └── features.py          # KV/modifier subsets, ability/item features & losses
-│   ├── models/                  # 3. JAX policy network & attention kernels
-│   │   ├── policy.py            # ModelArgs, init_params, forward, multi-head losses
+│   ├── models/                  # 3. dotapolicy bridge, auxiliary heads
+│   │   ├── policy.py            # dotapolicy re-exported with dotabc's tables
+│   │   ├── aux.py               # Optional auxiliary prediction heads
 │   │   └── attention.py         # Banded causal attention (cuDNN / einsum)
 │   └── training/                # 4. Training loop & export
 │       ├── train.py             # TrainArgs, AdamW training loop & evaluation
+│       ├── bench.py             # Synthetic data / forward / train benchmarks
 │       └── export.py            # Serialization to model.txt / model.bin
+├── dotapolicy/                  # The policy network (Flax NNX), shared by BC and RL
+│   ├── policy.py                # ModelArgs, fast10 encoder, temporal core, heads
+│   ├── attention.py, kv_cache.py  # Core attention kernels, incremental KV cache
+│   ├── dist.py                  # Action distributions
+│   └── tables.py, consts.py     # Feature tables and constants
 ├── scripts/
 │   ├── bench.py                 # Zero-data synthetic benchmarks (data/forward/train on CPU/GPU/TPU)
 │   ├── train.py                 # CLI entrypoint for dotabc.training.train

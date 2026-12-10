@@ -89,13 +89,13 @@ class ModelArgs:
 
     width: int = 64
     layers: int = 2
-    latents: int = 2
+    latents: int = 4
     tattn: int = 6
     tattn_heads: int = 0
     band: int = 256
     attn: str = "auto"
     layout: str = "auto"
-    enc_type: str = "stack"
+    enc_type: str = "fast10"
     core_moe: str = "none"
     core_width: int = 0
 
@@ -248,49 +248,6 @@ class Cap(int):
         return not self == o
 
 
-class _CompactMaps:
-    """Bi-directional gather maps between compact [Cap, F] and dense [BT, S1, F] token layouts."""
-
-    def __init__(self, fi, fc, kept, mt, NT, BT, S1, compact):
-        import jax
-        import jax.numpy as jnp
-        inv = jnp.cumsum(mt.astype(jnp.int32)) - 1
-        dmsk = mt & (inv < compact)
-        dinv = jnp.clip(inv, 0, compact - 1)
-        kept1 = kept.reshape(-1)
-
-        def dgather(z):
-            zf = z.reshape(compact, -1)
-            return jnp.where(dmsk[:, None], zf[dinv], 0).reshape(BT, S1, *z.shape[1:])
-
-        def cgather(g):
-            gf = g.reshape(NT, -1)
-            return jnp.where(kept1[:, None], gf[fc], 0).reshape(compact, *g.shape[2:])
-
-        @jax.custom_vjp
-        def to_dense(z):
-            return dgather(z)
-        to_dense.defvjp(lambda z: (dgather(z), None), lambda _, g: (cgather(g),))
-
-        def st_bwd(g):
-            g = g.reshape(compact, -1).astype(jnp.float32)
-            return jax.ops.segment_sum(g, fc // S1, num_segments=BT, indices_are_sorted=True)
-
-        @jax.custom_vjp
-        def step_take(c):
-            return c.reshape(BT, -1)[fc // S1].reshape(compact, *c.shape[1:])
-        step_take.defvjp(
-            lambda c: (step_take(c), None),
-            lambda _, g: (st_bwd(g).reshape(BT, *g.shape[1:]).astype(g.dtype),),
-        )
-        self.to_dense = to_dense
-        self.step_take = step_take
-
-
-# ---------------------------------------------------------------------------
-# NNX sub-modules
-# ---------------------------------------------------------------------------
-
 class Fast10LatentBlock(nnx.Module):
     """Heavy 4*W latent FFN + cross-latent mixing over M spatial latents (zero per-unit MLP)."""
 
@@ -370,62 +327,6 @@ class Fast10SpatialEncoder(nnx.Module):
         max_ent = jnp.where(M_mask.any(2)[..., None], jnp.where(M_mask[..., None], ent, -1e9).max(2), 0.0).astype(dt)
         pooled = jnp.concatenate([hg.astype(dt), max_ent, lat.reshape(B, T, M * W)], axis=-1)
         return pooled, ent
-
-
-class TokenStackBlock(nnx.Module):
-    """One gated-MLP block with multi-head latent attention pooling over a step's tokens."""
-
-    def __init__(self, width: int, latents: int, ks):
-        import jax
-        import jax.numpy as jnp
-        self.ln1 = nnx.Param(jnp.ones(width))
-        self.cin = Linear(width, width, next(ks))
-        self.gx = Linear(width, width, next(ks))
-        self.gc = Linear(width, width, next(ks))
-        self.ff1 = Linear(width, 2 * width, next(ks))
-        self.ff2 = Linear(2 * width, width, next(ks))
-        self.pq = nnx.Param(jax.random.normal(next(ks), (latents, width)) * 0.02)
-        self.pkv = Linear(width, 2 * width, next(ks))
-        self.po = Linear(latents * width, width, next(ks))
-
-    def __call__(self, h: Array, mstep: Array, maps: _CompactMaps | None, B: int, T: int, S1: int, dtype: Any = None) -> Array:
-        import jax
-        import jax.numpy as jnp
-        W = self.ln1[...].shape[0]
-        H = POOL_HEADS
-        ln1 = self.ln1[...] if dtype is None else self.ln1[...].astype(dtype)
-        pq = self.pq[...] if dtype is None else self.pq[...].astype(dtype)
-        pkv_w = self.pkv.w[...] if dtype is None else self.pkv.w[...].astype(dtype)
-        pkv_b = self.pkv.b[...] if dtype is None else self.pkv.b[...].astype(dtype)
-
-        x = layer_norm(h, ln1)
-        Kq, D = pq.shape[0], W // H
-        Wk, Wv = pkv_w[:, :W].astype(x.dtype), pkv_w[:, W:].astype(x.dtype)
-        bk, bv = pkv_b[:W], pkv_b[W:]
-        qh = pq.astype(jnp.float32).reshape(Kq, H, D)
-
-        Aq = jnp.einsum("wkhd,khd->wkh", Wk.astype(jnp.float32).reshape(W, 1, H, D), qh).reshape(W, Kq * H) / math.sqrt(D)
-        sb = jnp.einsum("khd,khd->kh", bk.astype(jnp.float32).reshape(1, H, D), qh).reshape(Kq * H) / math.sqrt(D)
-        if maps is not None:
-            sc = maps.to_dense(x.astype(jnp.float32) @ Aq + sb).reshape(B * T, S1, Kq * H)
-            pr = jax.nn.softmax(jnp.where(mstep[..., None], sc, -1e9), 1)
-            xd = maps.to_dense(x).reshape(B * T, S1, W)
-            px = jnp.einsum("bsj,bsw->bjw", pr.astype(x.dtype), xd).reshape(B * T, Kq, H, W)
-            o = jnp.einsum("bkhw,whd->bkhd", px, Wv.reshape(W, H, D)) + bv.reshape(H, D)
-            cs = self.po(o.reshape(B * T, Kq * W), dtype=dtype)
-
-            u = self.ff2(jax.nn.relu(self.ff1(x + maps.step_take(self.cin(cs, dtype=dtype)), dtype=dtype)), dtype=dtype)
-            gate = self.gx(x, dtype=dtype) + maps.step_take(self.gc(cs, dtype=dtype))
-            return h + jax.nn.sigmoid(gate) * u
-
-        sc = jnp.dot(x, Aq.astype(x.dtype), preferred_element_type=jnp.float32) + sb
-        pr = jax.nn.softmax(jnp.where(mstep[..., None], sc, -1e9), 1)
-        px = jnp.einsum("bsj,bsw->bjw", pr.astype(x.dtype), x).reshape(B * T, Kq, H, W)
-        o = jnp.einsum("bkhw,whd->bkhd", px, Wv.reshape(W, H, D)) + bv.reshape(H, D)
-        cs = self.po(o.reshape(B * T, Kq * W), dtype=dtype)
-        u = self.ff2(jax.nn.relu(self.ff1(x + self.cin(cs, dtype=dtype)[:, None, :], dtype=dtype)), dtype=dtype)
-        gate = self.gx(x, dtype=dtype) + self.gc(cs, dtype=dtype)[:, None, :]
-        return (h + jax.nn.sigmoid(gate) * u) * mstep[..., None].astype(h.dtype)
 
 
 _SWIGLU_MULT = {"swiglu4x": 4, "swiglu6x": 6, "swiglu8x": 8}
@@ -717,110 +618,12 @@ class TemporalCore(nnx.Module):
 
 
 class ModifierEncoder(nnx.Module):
-    """Sparse (unit_token, modifier) pair encoder summed back onto unit tokens."""
+    """The bag of a unit's modifiers (embedding + feature projection), summed onto its token."""
 
-    def __init__(
-        self,
-        nmod: int,
-        width: int,
-        ks,
-        use_m2: bool = True,
-        use_kemb: bool = True,
-        n_kinds: int = 0,
-    ):
+    def __init__(self, nmod: int, width: int, ks):
         import jax
         self.emb = nnx.Param(jax.random.normal(next(ks), (nmod + 1, width)) * 0.1)
         self.m1 = Linear(3, width, next(ks))
-        self.m2 = Linear(width, width, next(ks), scale=0.1 / math.sqrt(width)) if use_m2 else None
-        self.kemb = (
-            nnx.Param(jax.random.normal(next(ks), (n_kinds + 1, width)) * 0.1)
-            if (n_kinds and use_kemb)
-            else None
-        )
-
-    def __call__(
-        self,
-        abmod: tuple,
-        iu: Array,
-        sl: Array,
-        U: int,
-        NU: int,
-        zu: Array,
-        compact: int,
-        P: int,
-        tables: FeatureTables | None = None,
-    ) -> Array:
-        import jax
-        import jax.numpy as jnp
-        tb = _resolve_tables(tables)
-        K = abmod[0].shape[-1]
-        MI_ = abmod[0].reshape(NU, K)[iu].astype(jnp.int32)
-        on = (MI_ > 0) & ((sl >= 1) & (sl <= U))[:, None]
-        keep_ = tb.keep_array
-        sub_ = tb.sub_array(self.emb[...].shape[0])
-
-        emb_rows = self.emb[...][jnp.asarray(keep_)] if keep_ is not None else self.emb[...]
-
-        def encode_pairs() -> Array:
-            pi, = jnp.nonzero(on.reshape(-1), size=P, fill_value=compact * K)
-            ok = pi < compact * K
-            pc = jnp.minimum(pi, compact * K - 1)
-            tok = jnp.where(ok, pc // K, compact)
-            mi = MI_.reshape(-1)[pc]
-            ki = jnp.asarray(tb.kind)[mi] if (self.kemb is not None and tb.kind is not None) else None
-            mr = abmod[1].reshape(NU, K)[iu].reshape(-1)[pc]
-            ms = abmod[2].reshape(NU, K)[iu].reshape(-1)[pc]
-            mf = tb.mod_features(mr, ms, jnp, ki)
-            m_idx = jnp.asarray(sub_)[mi] if sub_ is not None else mi
-            e0 = emb_take(emb_rows, jnp.where(ok, m_idx, 0)[:, None])[:, 0]
-            if ki is not None and self.kemb is not None:
-                e0 = e0 + emb_take(self.kemb[...], jnp.where(ok, ki, 0)[:, None])[:, 0]
-            e_ = jax.nn.relu(e0.astype(jnp.float32) + self.m1(mf)) * ok[:, None]
-            return jax.ops.segment_sum(e_, tok, num_segments=compact, indices_are_sorted=True)
-
-        sm = jnp.where(on.sum() > P, jnp.nan, encode_pairs())
-        return (zu.astype(jnp.float32) + self.m2(sm)).astype(zu.dtype)
-
-    def call_dense(
-        self,
-        abmod: tuple,
-        M: Array,
-        zu: Array,
-        dtype: Any = None,
-        tables: FeatureTables | None = None,
-    ) -> Array:
-        """Dense TPU path over [B, T, U, K]."""
-        import jax
-        import jax.numpy as jnp
-        tb = _resolve_tables(tables)
-        MI_ = abmod[0].astype(jnp.int32)
-        MR_, MS_ = abmod[1], abmod[2]
-        on = (MI_ > 0) & M[..., None]
-        keep_ = tb.keep_array
-        sub_ = tb.sub_array(self.emb[...].shape[0])
-
-        emb_rows = self.emb[...][jnp.asarray(keep_)] if keep_ is not None else self.emb[...]
-        kemb_arr = self.kemb[...] if self.kemb is not None else None
-        m1_w, m1_b = self.m1.w[...], self.m1.b[...]
-        kind_lut = jnp.asarray(tb.kind) if (kemb_arr is not None and tb.kind is not None) else None
-        sub_lut = jnp.asarray(sub_) if sub_ is not None else None
-        dt = dtype or jnp.float32
-
-        def _one_k(mi_k, mr_k, ms_k, on_k, emb_r, kemb_r, w1, b1):
-            ki = kind_lut[mi_k] if kind_lut is not None else None
-            mf = tb.mod_features(mr_k, ms_k, jnp, ki)
-            m_idx = sub_lut[mi_k] if sub_lut is not None else mi_k
-            e0 = emb_take(emb_r, jnp.where(on_k, m_idx, 0)[..., None])[..., 0, :].astype(dt)
-            if ki is not None and kemb_r is not None:
-                e0 = e0 + emb_take(kemb_r, jnp.where(on_k, ki, 0)[..., None])[..., 0, :].astype(dt)
-            h_k = jax.nn.relu(e0 + (mf.astype(dt) @ w1.astype(dt) + b1.astype(dt)))
-            return jnp.where(on_k[..., None], h_k, 0)
-
-        K = MI_.shape[-1]
-        sm = jnp.zeros(zu.shape, dt)
-        for k in range(K):
-            sm = sm + _one_k(MI_[..., k], MR_[..., k], MS_[..., k], on[..., k], emb_rows, kemb_arr, m1_w, m1_b)
-        return (zu.astype(jnp.float32) + self.m2(sm, dtype=dtype).astype(jnp.float32)).astype(zu.dtype)
 
     def call_bag_fast(
         self,
@@ -830,7 +633,7 @@ class ModifierEncoder(nnx.Module):
         dtype: Any = None,
         tables: FeatureTables | None = None,
     ) -> Array:
-        """Bag-of-Modifiers (no kemb/m2) for fast10 on GPU/CPU when inputs are legacy (MI, MR, MS)."""
+        """The ReLU bag on unpacked (MI, MR, MS) inputs (GPU / CPU); the linear bag runs inline on bit-packed inputs or TPU."""
         import jax
         import jax.numpy as jnp
         tb = _resolve_tables(tables)
@@ -891,23 +694,17 @@ class MidLanePolicy(nnx.Module):
         self._explicit_tables = tables
         W = args.width
         CW = args.core_width or W
-        is_fast10 = args.enc_type == "fast10"
-        if args.enc_type not in ("stack", "fast10"):
-            raise ValueError(f"unsupported enc_type {args.enc_type!r}; choose 'stack' or 'fast10'")
+        if args.enc_type != "fast10":
+            raise ValueError(f"unsupported enc_type {args.enc_type!r}: the entity encoder is fast10")
         ks = iter([*jax.random.split(key, 40), *jax.random.split(jax.random.fold_in(key, 1), 24)])
 
         # Input token & global encoders
         self.tok1 = Linear(NF, W, next(ks))
-        self.tok2 = None if is_fast10 else Linear(W, W, next(ks))
         self.glob = Linear(NG, W, next(ks))
-        if is_fast10:
-            k_enc = iter(jax.random.split(jax.random.fold_in(key, 9), 64))
-            m_lat = max(args.latents, 4)
-            self.fast10 = Fast10SpatialEncoder(W, m_lat, max(args.layers, 1), k_enc)
-            self.pool = Linear((m_lat + 2) * W, CW, next(ks))
-        else:
-            self.fast10 = None
-            self.pool = Linear(2 * W, CW, next(ks))
+        k_enc = iter(jax.random.split(jax.random.fold_in(key, 9), 64))
+        m_lat = max(args.latents, 4)
+        self.fast10 = Fast10SpatialEncoder(W, m_lat, max(args.layers, 1), k_enc)
+        self.pool = Linear((m_lat + 2) * W, CW, next(ks))
 
         # Action heads
         self.type_head = Linear(CW, NTYPE, next(ks), scale=0.01)
@@ -915,9 +712,6 @@ class MidLanePolicy(nnx.Module):
         self.tgt_q = Linear(CW, W, next(ks), scale=0.01)
         self.tgt_k = Linear(W, W, next(ks))
         self.chg_head = Linear(CW, 1, next(ks), scale=0.01)
-
-        # Token stack
-        self.layers = nnx.List([] if is_fast10 else [TokenStackBlock(W, args.latents, ks) for _ in range(args.layers)])
 
         # Optional ability / modifier / KV encoders + cast heads
         self.has_abmod = bool(abmod)
@@ -929,16 +723,8 @@ class MidLanePolicy(nnx.Module):
                 self.ukv = Linear(tb.k_ukv, W, next(ks), scale=0.1)
             else:
                 self.hkv = self.hemb = self.ukv = None
-            if is_fast10:
-                ka_dyn = tb.ka_dyn
-                ka_kv = tb.k_abkv
-                self.ab1 = Linear(ka_dyn, W, next(ks))
-                self.ab1_kv = Linear(ka_kv, W, next(ks), scale=0.1) if ka_kv > 0 else None
-                self.ab2 = None
-            else:
-                self.ab1 = Linear(tb.ka_total, W, next(ks))
-                self.ab1_kv = None
-                self.ab2 = Linear(W, W, next(ks))
+            self.ab1 = Linear(tb.ka_dyn, W, next(ks))
+            self.ab1_kv = Linear(tb.k_abkv, W, next(ks), scale=0.1) if tb.k_abkv > 0 else None
             self.abemb = nnx.Param(jnp.zeros((nab, W)))
             self.qs = Linear(CW, W, next(ks), scale=0.01)
             self.ks_ = Linear(W, W, next(ks))
@@ -950,13 +736,13 @@ class MidLanePolicy(nnx.Module):
             self.abmax_o = Linear(W, W, km[0])
             self.abmax_t = Linear(W, W, km[1])
             self.mod = (
-                ModifierEncoder(nmod, W, ks, use_m2=not is_fast10, use_kemb=not is_fast10, n_kinds=len(tb.kinds))
+                ModifierEncoder(nmod, W, ks)
                 if nmod
                 else None
             )
         else:
             self.hkv = self.hemb = self.ukv = None
-            self.ab1 = self.ab1_kv = self.ab2 = self.abemb = None
+            self.ab1 = self.ab1_kv = self.abemb = None
             self.qs = self.ks_ = self.cs = self.qu = self.ku = self.ccell = None
             self.abmax_o = self.abmax_t = self.mod = None
 
@@ -1008,7 +794,6 @@ class MidLanePolicy(nnx.Module):
         import jax.numpy as jnp
 
         tb = _resolve_tables(tables if tables is not None else self._explicit_tables)
-        lay = resolve_layout(self.args.layout if layout is None else layout, jax.default_backend())
         W = self.tok1.w[...].shape[1]
         X0 = X
         X = X.astype(dtype or jnp.float32)
@@ -1017,8 +802,6 @@ class MidLanePolicy(nnx.Module):
 
         B, T, U, _ = X.shape
         NA_ = abmod[3].shape[2]
-        S1 = U + 1
-        m = jnp.concatenate([jnp.ones((B, T, 1), bool), M], 2)
 
         # Global token (+ optional inventory sum)
         gp_ = self.glob(G.reshape(B * T, -1), dtype=dtype)
@@ -1031,188 +814,85 @@ class MidLanePolicy(nnx.Module):
             gp_ = (gp_.astype(jnp.float32) + gi.astype(jnp.float32).reshape(gp_.shape)).astype(gp_.dtype)
 
         ab_dt = dtype or jnp.float32
-        if self.fast10 is not None:
-            a_dyn = abmod[3].astype(ab_dt)
-            ai_4 = abmod[4].astype(jnp.int32)
-            am_4 = abmod[5]
-            ks_ep = abmod[7][:, -1].astype(jnp.int32)
-            za = self.ab1(a_dyn, dtype=dtype)
-            abemb = self.abemb[...].astype(ab_dt)
-            if self.ab1_kv is not None and tb.abkv_s is not None:
-                kv_raw = tb.kv_cols(a_dyn, ai_4, jnp, ks_ep[:, None, None]).astype(ab_dt)
-                za = za + self.ab1_kv(kv_raw, dtype=dtype)
-            ai_safe = jnp.where(am_4, jnp.maximum(ai_4, 0), 0)
-            if jax.default_backend() == "tpu":
-                oh_a = jax.nn.one_hot(ai_safe, abemb.shape[0], dtype=ab_dt)
-                ab_e = jnp.einsum("...r,rw->...w", oh_a, abemb, preferred_element_type=jnp.float32).astype(ab_dt)
-            else:
-                ab_e = emb_take(abemb, ai_safe.reshape(-1, 1))[:, 0].reshape(B, T, NA_, W).astype(ab_dt)
-            ha = jax.nn.relu(za + ab_e).reshape(B * T, 2, NA_ // 2, W) * am_4.reshape(B * T, 2, NA_ // 2, 1).astype(ab_dt)
-            abt = ha[:, 0].reshape(B, T, NA_ // 2, W)
-            pm_ = ha.max(2)
-            vo_, vt_ = self.abmax_o(pm_[:, 0], dtype=dtype), self.abmax_t(pm_[:, 1], dtype=dtype)
-
-            if self.mod is not None and (abmod[0].dtype == jnp.uint32 or jax.default_backend() == "tpu"):
-                keep_ = tb.keep_array
-                emb_rows = (self.mod.emb[...][jnp.asarray(keep_)] if keep_ is not None else self.mod.emb[...]).astype(ab_dt)
-                if abmod[0].dtype == jnp.uint32:
-                    bits = abmod[0]
-                    mf_sum = abmod[1].astype(ab_dt)
-                else:
-                    MI_ = abmod[0].astype(jnp.int32)
-                    MR_, MS_ = abmod[1], abmod[2]
-                    on = (MI_ > 0) & M[..., None]
-                    sub_ = tb.sub_array(self.mod.emb[...].shape[0])
-                    m_idx_all = jnp.asarray(sub_)[MI_] if sub_ is not None else MI_
-                    ki_all = jnp.asarray(tb.kind)[MI_] if (tb.kinds and tb.kind is not None) else None
-                    mf_sum = (tb.mod_features(MR_, MS_, jnp, ki_all).astype(ab_dt) * on.astype(ab_dt)[..., None]).sum(-2)
-                    n_words = (emb_rows.shape[0] + 31) // 32
-                    m_u = m_idx_all.astype(jnp.uint32)
-                    w_idx = m_u >> jnp.uint32(5)
-                    b_msk = jnp.uint32(1) << (m_u & jnp.uint32(31))
-                    bits = jnp.stack(
-                        [jnp.bitwise_or.reduce(jnp.where((w_idx == wi) & on, b_msk, jnp.uint32(0)), axis=-1) for wi in range(n_words)],
-                        axis=-1,
-                    )
-                n_bits = bits.shape[-1] * 32
-                shifts = jnp.arange(32, dtype=jnp.uint32)
-                mb = ((bits[..., None] >> shifts) & jnp.uint32(1)).reshape(*bits.shape[:-1], n_bits).astype(ab_dt)
-                emb_pad = jnp.pad(emb_rows, ((0, max(0, n_bits - emb_rows.shape[0])), (0, 0)))[:n_bits]
-                u_cat = jnp.concatenate([X, mf_sum, mb], axis=-1)
-                w_cat = jnp.concatenate([
-                    self.tok1.w[...].astype(ab_dt),
-                    self.mod.m1.w[...].astype(ab_dt),
-                    emb_pad,
-                ], axis=0)
-                b_cat = self.tok1.b[...].astype(ab_dt) + self.mod.m1.b[...].astype(ab_dt)
-                zu = jnp.dot(u_cat, w_cat, preferred_element_type=jnp.float32).astype(ab_dt) + b_cat
-            else:
-                zu = self.tok1(X, dtype=dtype)
-                if self.mod is not None:
-                    zu = self.mod.call_bag_fast(abmod, M, zu, dtype=dtype, tables=tb)
-
-            our_vec = vo_.reshape(B, T, 1, W).astype(ab_dt)
-            thr_vec = vt_.reshape(B, T, 1, W).astype(ab_dt)
-            if self.hkv is not None and self.hemb is not None and self.ukv is not None:
-                hi = abmod[7].astype(jnp.int32)
-                htab = self.hemb[...][None].astype(ab_dt) + self.hkv(jnp.asarray(tb.hkv_s), dtype=dtype)
-                h_our = htab[ks_ep, hi[:, 0]][:, None, None, :] * (hi[:, 0] > 0)[:, None, None, None].astype(ab_dt)
-                h_thr = htab[ks_ep, hi[:, 1]][:, None, None, :] * (hi[:, 1] > 0)[:, None, None, None].astype(ab_dt)
-                our_vec = our_vec + h_our
-                thr_vec = thr_vec + h_thr
-                utab = self.ukv(jnp.asarray(tb.ukv_s), dtype=dtype)
-                ut = tb.unit_type(X, jnp, ks_ep[:, None, None])
-                oh_u = jax.nn.one_hot(ut, utab.shape[1], dtype=ab_dt)
-                uz_ = jnp.einsum("btur,brw->btuw", oh_u, utab[ks_ep], preferred_element_type=jnp.float32).astype(ab_dt) * (ut > 0)[..., None].astype(ab_dt)
-                zu = zu + uz_
-            m_our = (X0[..., 0] > 0.5)[..., None]
-            m_thr = their_seen(X0)[..., None]
-            hero_bcast = jnp.where(m_our, our_vec, jnp.where(m_thr, thr_vec, jnp.zeros((), ab_dt)))
-            hu = jax.nn.relu(zu + hero_bcast) * M[..., None].astype(ab_dt)
-            hg = jax.nn.relu(gp_).reshape(B, T, W).astype(ab_dt)
-            pooled, ent = self.fast10(hg, hu, M, dtype=dtype)
+        a_dyn = abmod[3].astype(ab_dt)
+        ai_4 = abmod[4].astype(jnp.int32)
+        am_4 = abmod[5]
+        ks_ep = abmod[7][:, -1].astype(jnp.int32)
+        za = self.ab1(a_dyn, dtype=dtype)
+        abemb = self.abemb[...].astype(ab_dt)
+        if self.ab1_kv is not None and tb.abkv_s is not None:
+            kv_raw = tb.kv_cols(a_dyn, ai_4, jnp, ks_ep[:, None, None]).astype(ab_dt)
+            za = za + self.ab1_kv(kv_raw, dtype=dtype)
+        ai_safe = jnp.where(am_4, jnp.maximum(ai_4, 0), 0)
+        if jax.default_backend() == "tpu":
+            oh_a = jax.nn.one_hot(ai_safe, abemb.shape[0], dtype=ab_dt)
+            ab_e = jnp.einsum("...r,rw->...w", oh_a, abemb, preferred_element_type=jnp.float32).astype(ab_dt)
         else:
-            a_ = abmod[3].reshape(B * T * NA_, -1)
-            ai_ = abmod[4].reshape(-1)
-            ks_ab = jnp.repeat(abmod[7][:, -1].astype(jnp.int32), T * NA_)
-            if a_.shape[-1] < self.ab1.w[...].shape[0]:
-                a_ = jnp.concatenate([a_, tb.kv_cols(a_, ai_, jnp, ks_ab)], -1)
-            za = self.ab2(jax.nn.relu(self.ab1(a_.astype(ab_dt), dtype=dtype)), dtype=dtype)
-            abemb = self.abemb[...] if dtype is None else self.abemb[...].astype(dtype)
-            am_flat = abmod[5].reshape(-1)
-            if lay == "dense":
-                ab_e = emb_take(abemb, jnp.where(am_flat, jnp.maximum(ai_, 0), 0)[:, None])[:, 0] * am_flat[:, None].astype(abemb.dtype)
+            ab_e = emb_take(abemb, ai_safe.reshape(-1, 1))[:, 0].reshape(B, T, NA_, W).astype(ab_dt)
+        ha = jax.nn.relu(za + ab_e).reshape(B * T, 2, NA_ // 2, W) * am_4.reshape(B * T, 2, NA_ // 2, 1).astype(ab_dt)
+        abt = ha[:, 0].reshape(B, T, NA_ // 2, W)
+        pm_ = ha.max(2)
+        vo_, vt_ = self.abmax_o(pm_[:, 0], dtype=dtype), self.abmax_t(pm_[:, 1], dtype=dtype)
+
+        if self.mod is not None and (abmod[0].dtype == jnp.uint32 or jax.default_backend() == "tpu"):
+            keep_ = tb.keep_array
+            emb_rows = (self.mod.emb[...][jnp.asarray(keep_)] if keep_ is not None else self.mod.emb[...]).astype(ab_dt)
+            if abmod[0].dtype == jnp.uint32:
+                bits = abmod[0]
+                mf_sum = abmod[1].astype(ab_dt)
             else:
-                ab_e = masked_take(abemb, jnp.maximum(ai_, 0), am_flat)
-            ha_all = jax.nn.relu(za + ab_e)
-            ha = ha_all.reshape(B * T, 2, NA_ // 2, W) * abmod[5].reshape(B * T, 2, NA_ // 2, 1).astype(ab_dt)
-            abt = ha[:, 0].reshape(B, T, NA_ // 2, W).astype(jnp.float32)
-            pm_ = ha.max(2)
-            vo_, vt_ = self.abmax_o(pm_[:, 0], dtype=dtype), self.abmax_t(pm_[:, 1], dtype=dtype)
-
-            mstep = m.reshape(B * T, S1)
-            if lay == "dense":
-                zu = self.tok2(jax.nn.relu(self.tok1(X, dtype=dtype)), dtype=dtype)
-                if self.mod is not None:
-                    zu = self.mod.call_dense(abmod, M, zu, dtype=dtype, tables=tb)
-                if self.hkv is not None and self.hemb is not None and self.ukv is not None:
-                    hi = abmod[7].astype(jnp.int32)
-                    hid = jnp.where(
-                        X[..., 0] > 0.5, hi[:, None, None, 0], jnp.where(X[..., 1] > 0.5, hi[:, None, None, 1], 0)
-                    )
-                    ks_ = hi[:, None, None, -1]
-                    ut = tb.unit_type(X, jnp, ks_)
-                    hz_ = (self.hemb[...][None] + self.hkv(jnp.asarray(tb.hkv_s)))[ks_, hid] * (hid > 0)[..., None]
-                    zs_ = hz_ + self.ukv(jnp.asarray(tb.ukv_s))[ks_, ut] * (ut > 0)[..., None]
-                    zu = (zu.astype(jnp.float32) + zs_).astype(zu.dtype)
-                zo_ = (
-                    jnp.where((M & (X0[..., 0] > 0.5))[..., None], vo_.reshape(B, T, 1, W), 0)
-                    + jnp.where((M & their_seen(X0))[..., None], vt_.reshape(B, T, 1, W), 0)
+                MI_ = abmod[0].astype(jnp.int32)
+                MR_, MS_ = abmod[1], abmod[2]
+                on = (MI_ > 0) & M[..., None]
+                sub_ = tb.sub_array(self.mod.emb[...].shape[0])
+                m_idx_all = jnp.asarray(sub_)[MI_] if sub_ is not None else MI_
+                ki_all = jnp.asarray(tb.kind)[MI_] if (tb.kinds and tb.kind is not None) else None
+                mf_sum = (tb.mod_features(MR_, MS_, jnp, ki_all).astype(ab_dt) * on.astype(ab_dt)[..., None]).sum(-2)
+                n_words = (emb_rows.shape[0] + 31) // 32
+                m_u = m_idx_all.astype(jnp.uint32)
+                w_idx = m_u >> jnp.uint32(5)
+                b_msk = jnp.uint32(1) << (m_u & jnp.uint32(31))
+                bits = jnp.stack(
+                    [jnp.bitwise_or.reduce(jnp.where((w_idx == wi) & on, b_msk, jnp.uint32(0)), axis=-1) for wi in range(n_words)],
+                    axis=-1,
                 )
-                zu = (zu.astype(jnp.float32) + zo_).astype(zu.dtype)
+            n_bits = bits.shape[-1] * 32
+            shifts = jnp.arange(32, dtype=jnp.uint32)
+            mb = ((bits[..., None] >> shifts) & jnp.uint32(1)).reshape(*bits.shape[:-1], n_bits).astype(ab_dt)
+            emb_pad = jnp.pad(emb_rows, ((0, max(0, n_bits - emb_rows.shape[0])), (0, 0)))[:n_bits]
+            u_cat = jnp.concatenate([X, mf_sum, mb], axis=-1)
+            w_cat = jnp.concatenate([
+                self.tok1.w[...].astype(ab_dt),
+                self.mod.m1.w[...].astype(ab_dt),
+                emb_pad,
+            ], axis=0)
+            b_cat = self.tok1.b[...].astype(ab_dt) + self.mod.m1.b[...].astype(ab_dt)
+            zu = jnp.dot(u_cat, w_cat, preferred_element_type=jnp.float32).astype(ab_dt) + b_cat
+        else:
+            zu = self.tok1(X, dtype=dtype)
+            if self.mod is not None:
+                zu = self.mod.call_bag_fast(abmod, M, zu, dtype=dtype, tables=tb)
 
-                hg = jax.nn.relu(gp_).reshape(B * T, 1, W)
-                hu = (jax.nn.relu(zu) * M[..., None].astype(zu.dtype)).reshape(B * T, U, W)
-                h = jnp.concatenate([hg.astype(hu.dtype), hu], 1)
-                for block in self.layers:
-                    h = block(h, mstep, None, B, T, S1, dtype=dtype)
-                h = (h.reshape(B, T, S1, -1) * m[..., None]).astype(jnp.float32)
-            else:
-                P_MOD = getattr(compact, "pairs", 0)
-                NU_CAP = getattr(compact, "units", 0)
-                compact_i = int(compact)
-                mt = m.reshape(-1)
-                NT = mt.shape[0]
-                fi, = jnp.nonzero(mt, size=compact_i, fill_value=NT)
-                fc = jnp.minimum(fi, NT - 1)
-                st, sl = fc // S1, fc % S1
-                iu = st * U + jnp.clip(sl - 1, 0, U - 1)
-                kept = (fi < NT)[:, None]
-                maps = _CompactMaps(fi, fc, kept, mt, NT, B * T, S1, compact_i)
-
-                isu = (sl >= 1) & (sl <= U) & (fi < NT)
-                NU = min(NU_CAP or B * T * U, compact_i, B * T * U)
-                pu, = jnp.nonzero(isu, size=NU, fill_value=compact_i)
-                ou = pu < compact_i
-                pc_ = jnp.minimum(pu, compact_i - 1)
-                iu_, st_, sl_ = iu[pc_], st[pc_], jnp.where(ou, sl[pc_], 0)
-                xu = X.reshape(B * T * U, -1)[iu_]
-                zu = self.tok2(jax.nn.relu(self.tok1(xu, dtype=dtype)), dtype=dtype)
-                if self.mod is not None:
-                    zu = self.mod(abmod, iu_, sl_, U, B * T * U, zu, NU, P_MOD, tables=tb)
-                if self.hkv is not None and self.hemb is not None and self.ukv is not None:
-                    hi = abmod[7].astype(jnp.int32)[st_ // T]
-                    hid = jnp.where(xu[:, 0] > 0.5, hi[:, 0], jnp.where(xu[:, 1] > 0.5, hi[:, 1], 0))
-                    ks_ = hi[:, -1]
-                    ut = tb.unit_type(xu, jnp, ks_)
-                    hz_ = (self.hemb[...][None] + self.hkv(jnp.asarray(tb.hkv_s)))[ks_, hid] * (hid > 0)[:, None]
-                    zs_ = hz_ + self.ukv(jnp.asarray(tb.ukv_s))[ks_, ut] * (ut > 0)[:, None]
-                    zu = (zu.astype(jnp.float32) + zs_).astype(zu.dtype)
-                x0_ = X0.reshape(B * T * U, -1)[iu_]
-                zo_ = masked_take(vo_, st_, ou & (x0_[:, 0] > 0.5)) + masked_take(vt_, st_, ou & their_seen(x0_))
-                zu = (zu.astype(jnp.float32) + zo_).astype(zu.dtype)
-
-                hu = jnp.where(isu.sum() > NU, jnp.nan, jax.nn.relu(zu))
-                pu = jnp.where(ou, pu, compact_i + jnp.arange(NU))
-                hu = jnp.zeros((compact_i, hu.shape[-1]), hu.dtype).at[pu].set(
-                    hu, mode="drop", unique_indices=True, indices_are_sorted=True
-                )
-                hg = jax.nn.relu(gp_)
-                cnt_ = m.reshape(B * T, S1).sum(1).astype(jnp.int32)
-                h = hu.at[jnp.cumsum(cnt_) - cnt_].set(
-                    hg.astype(hu.dtype), mode="drop", unique_indices=True, indices_are_sorted=True
-                )
-
-                for block in self.layers:
-                    h = block(h, mstep, maps, B, T, S1, dtype=dtype)
-                h = maps.to_dense(jnp.where(kept, h, 0)).reshape(B, T, S1, -1)
-                h = (h * m[..., None]).astype(jnp.float32)
-
-            ent = h[:, :, 1:U + 1, :]
-            pooled = jnp.concatenate(
-                [h[:, :, 0, :], jnp.where(M.any(2)[..., None], jnp.where(M[..., None], ent, -1e9).max(2), 0.0)],
-                -1,
-            )
+        our_vec = vo_.reshape(B, T, 1, W).astype(ab_dt)
+        thr_vec = vt_.reshape(B, T, 1, W).astype(ab_dt)
+        if self.hkv is not None and self.hemb is not None and self.ukv is not None:
+            hi = abmod[7].astype(jnp.int32)
+            htab = self.hemb[...][None].astype(ab_dt) + self.hkv(jnp.asarray(tb.hkv_s), dtype=dtype)
+            h_our = htab[ks_ep, hi[:, 0]][:, None, None, :] * (hi[:, 0] > 0)[:, None, None, None].astype(ab_dt)
+            h_thr = htab[ks_ep, hi[:, 1]][:, None, None, :] * (hi[:, 1] > 0)[:, None, None, None].astype(ab_dt)
+            our_vec = our_vec + h_our
+            thr_vec = thr_vec + h_thr
+            utab = self.ukv(jnp.asarray(tb.ukv_s), dtype=dtype)
+            ut = tb.unit_type(X, jnp, ks_ep[:, None, None])
+            oh_u = jax.nn.one_hot(ut, utab.shape[1], dtype=ab_dt)
+            uz_ = jnp.einsum("btur,brw->btuw", oh_u, utab[ks_ep], preferred_element_type=jnp.float32).astype(ab_dt) * (ut > 0)[..., None].astype(ab_dt)
+            zu = zu + uz_
+        m_our = (X0[..., 0] > 0.5)[..., None]
+        m_thr = their_seen(X0)[..., None]
+        hero_bcast = jnp.where(m_our, our_vec, jnp.where(m_thr, thr_vec, jnp.zeros((), ab_dt)))
+        hu = jax.nn.relu(zu + hero_bcast) * M[..., None].astype(ab_dt)
+        hg = jax.nn.relu(gp_).reshape(B, T, W).astype(ab_dt)
+        pooled, ent = self.fast10(hg, hu, M, dtype=dtype)
 
         s = jax.nn.relu(self.pool(pooled, dtype=dtype)).astype(jnp.float32)
         return s, ent, abt

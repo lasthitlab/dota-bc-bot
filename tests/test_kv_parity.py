@@ -98,7 +98,7 @@ class KVCacheParityTest(unittest.TestCase):
         B, T, band = 2, 14, 6
         X, G, M, abmod = make_synthetic_batch(rng, B=B, T=T)
 
-        for enc_type in ("stack", "fast10"):
+        for enc_type in ("fast10",):
             args = ModelArgs(
                 width=32, layers=2, latents=2, tattn=2, tattn_heads=2, band=band, layout="dense", enc_type=enc_type
             )

@@ -6,7 +6,7 @@ episodes.json; offset() for data without it), each crop has LOSS steps that carr
 them as context. The crop's arrays are decoded and expanded on the device (dotabc.data.streams) from the blocks that cover
 it.
 
-    ws = WholeStream(DIR, world=False, hist=0)          # lane frame, isolated 300-step crops
+    ws = WholeStream(DIR, world=False, hist=0)          # lane frame, isolated LOSS-step crops
     M, Yt, Yg, Yc, V, cp = ws.small()                   # host labels [crops, L] (+ ws.cast_small: the cast labels)
     arrays = ws.expand_dev(jax.device_put(ws.packed(ids)))   # X G M ENT MI MR MS A AI AM HI for the crops `ids`
     tr, va, te = stored_split(ws.E, val_fold=1)         # the stored split (episodes.json split / fold)
@@ -125,7 +125,7 @@ def read_ep_meta(d: str | Path) -> dict[str, np.ndarray] | None:
         d: the conversion directory.
 
     Returns:
-        {match: str [G] (opaque), build: int64 [G], kvs: str [G]}, or None when meta.json has no ep_meta.
+        {match: str [G] (the public match id), build: int64 [G], kvs: str [G]}, or None when meta.json has no ep_meta.
 
     Raises:
         ValueError: the stored columns are not EP_META.
@@ -914,7 +914,7 @@ class WholeStream:
 # ------------------------------------------------------------------------------------------- vector-cast directions
 #
 # vecs.parquet holds each vector cast's start point (px py, the cast click) and second point (vx vy, the vector order
-# sent just before it; Void Spirit's Aether Remnant is the only vector cast of the five heroes). The label is the angle
+# sent just before it; e.g. Void Spirit's Aether Remnant). The label is the angle
 # start -> second point in K bins (bin 0 along +x, counter-clockwise, centred as the cast cell head's directions: K =
 # NDIR puts the bins on the cell head's 16 directions). Only the direction: the remnant's length is fixed by the
 # ability. The model has no direction head yet.

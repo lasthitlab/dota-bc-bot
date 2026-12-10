@@ -30,8 +30,6 @@ from dotapolicy.policy import (  # noqa: F401
     PolicyOutputs,
     TemporalBlock,
     TemporalCore,
-    TokenStackBlock,
-    _CompactMaps,
     _pointer_logits,
     cast_label_ok,
     cast_none_mask,

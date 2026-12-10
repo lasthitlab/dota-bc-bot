@@ -105,7 +105,7 @@ class TrainArgs:
     val_max: int = 2048
     kv_sets: str = "A=6987,B=6997"
     mod_vocab: Path = MOD_SUBSET
-    cast_weight: float = 0.1
+    cast_weight: float = 1.0
     hist: int = 0
     frame: str = "lane"
     labels: str | None = None
@@ -1297,7 +1297,7 @@ def fit(a: TrainArgs, d: Data, t0: float) -> dict:
         a.metrics.write_text(json.dumps(m, indent=1))
     if a.out:
         p_exp = best_p[0] if aux_gdef is not None else best_p
-        export(a, d, nnx.merge(graphdef, p_exp), yt_prior)
+        export(a, d, nnx.merge(graphdef, p_exp), yt_prior, linear_bag=feed.bitpack_mods or jax.default_backend() == "tpu")
     return m
 
 
@@ -1542,7 +1542,7 @@ def make_evaluator(a: TrainArgs, d: Data, graphdef: Any, feed: Feed, caps: Capac
 
 # ----------------------------------------------------------------------------------------------------------- export
 
-def export(a: TrainArgs, d: Data, best_p: Any, yt_train: np.ndarray) -> None:
+def export(a: TrainArgs, d: Data, best_p: Any, yt_train: np.ndarray, linear_bag: bool) -> None:
     """Write model.txt and its companions beside a.out (dotabc.training.export.write_model).
 
     Args:
@@ -1550,12 +1550,10 @@ def export(a: TrainArgs, d: Data, best_p: Any, yt_train: np.ndarray) -> None:
         d: the data (the stream's crop length).
         best_p: the parameters to export.
         yt_train: [n] int, the training type labels at valid steps (the type prior).
+        linear_bag: the run trained the modifier bag linear (bit-packed inputs or TPU), else with its ReLU.
     """
-    if a.model.enc_type != "stack":
-        print0(f"skip legacy text export for experimental enc_type={a.model.enc_type} (training-side only)")
-        return
     layout = [LAYOUT_VERSION, a.frame == "world", a.hist if a.hist >= 0 else d.stream.L, a.model.band, BOUNTY_PERIOD]
-    export_.write_model(a.out, best_p, a.model.width, yt_train, layout, model.TATTN_ROPE)
+    export_.write_model(a.out, best_p, a.model.width, yt_train, layout, model.TATTN_ROPE, mod_bag=0 if linear_bag else 1)
 
 
 def main(argv: Sequence[str] | None = None) -> dict:

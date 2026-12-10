@@ -24,6 +24,8 @@ dependencies = [
 gpu = ["jax[cuda12]==0.12.0"]
 # Google Cloud Storage (only needed when --data / --labels use gs://)
 gcs = ["google-cloud-storage"]
+# the test runner (JAX_PLATFORMS=cpu uv run --extra test pytest tests)
+test = ["pytest"]
 
 [tool.uv.sources]
 dotatables = { git = "https://github.com/lasthitlab/dota-tables", rev = "3742a01822b0b6a16570d6cbca2d5300464af2a1" }

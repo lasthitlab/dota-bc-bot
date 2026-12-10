@@ -19,17 +19,16 @@ Contents
 8. [episodes.json and meta.json](#8-episodesjson-and-metajson)
 9. [Model input arrays](#9-model-input-arrays)
 10. [Heads and label encodings](#10-heads-and-label-encodings)
-11. [Lookup tables (dotabc/tables)](#11-lookup-tables-dotabctables)
+11. [Lookup tables (dota-tables)](#11-lookup-tables-dota-tables)
 12. [Weight-file extras](#12-weight-file-extras)
 
 ---
 
 ## 1. Overview
 
-- **Game and scope.** The games are Dota 2 1v1 mid-lane games from build 7.42, recorded from human replays. Each game
-  is stored once per side, and each stored copy is an **episode**. The **POV hero** is the side the episode is seen
-  from. The opponent (`them`) can be any hero. The dataset covers five POV heroes: Earthshaker, Sand King, Invoker,
-  Queen of Pain and Void Spirit. The tiny test fixture also has episodes with other POV heroes.
+- **Game and scope.** The games are the 1v1 mid lanes of ranked Dota 2 games (patches 7.42 and 7.42a), recorded from
+  human replays. Each game is stored once per side, and each stored copy is an **episode**. The **POV hero** is the side
+  the episode is seen from; MidDuel covers all 127 heroes on either side.
 - **Time.** One step is 0.1 s. Step 0 is the game's horn (game time 0). An episode runs from step 0 to `steps`.
 - **Format.** One format is described here. It uses the frozen id vocabularies with a hash check (section 8.3) and
   has the `vecs.parquet` and `attacks.parquet` sidecars.
@@ -95,12 +94,13 @@ Each game's steps are cut into blocks at the starts `B = unique(0, grid, grid + 
 
 Training reads **crops** (`data.crops`):
 
-- The game's **loss windows** are `[d + 300 j, d + 300 (j + 1))` for every integer j, cut to `[0, steps)`.
+- The game's **loss windows** are `[d + LOSS j, d + LOSS (j + 1))` for every integer j, cut to `[0, steps)`, with
+  `LOSS = 256` (`data.LOSS`).
   - `d = grid(e)`: the episode's `grid` field if present, else `offset(e) = md5("{match}:{pov}") mod 300`.
-  - The first window can be shorter than 300 steps.
+  - The first window can be shorter than LOSS steps.
 - A crop is its loss window plus `hist` context steps before it: steps `[max(0, lo - hist), hi)`. Its length is
-  `L = hist + 300`, and short crops are padded.
-  - `hist = 0` is the shipped configuration: isolated 300-step crops.
+  `L = hist + LOSS`, and short crops are padded.
+  - `hist = 0` is the shipped configuration: isolated 256-step crops.
   - `hist = -1` makes one crop per whole game.
 - `WholeStream.C` is `[crops, 4]`: (game, crop start, loss from, loss to).
 - `WholeStream.E` holds one record per crop. Each record is the game's `episodes.json` record plus `ep` (the crop
@@ -362,7 +362,7 @@ Our last hit is `who == 1 & deny == 0`. Our deny is `who == 1 & deny == 1`.
 
 ### 7.3 vecs.parquet
 
-One row per vector-targeted cast of ours. Among the five heroes, the only such ability is Void Spirit's Aether Remnant.
+One row per vector-targeted cast of ours (e.g. Void Spirit's Aether Remnant).
 
 | column | dtype | meaning |
 |---|---|---|
@@ -427,7 +427,7 @@ Who attacks whom: one row per attack. `WholeStream.attacks()` loads the table as
 | `files` | `{"{t}.{s}": [dtype, row_shape, n]}` for every stream file |
 | `bytes` | Total stream bytes |
 | `dirs` | The source sub-directories (relative names), indexed by `fi.npy` |
-| `ep_meta` | Per-game metadata: `{"cols": ["match", "build", "kvs"], "rows": [[match, build, kvs], ...]}` in `episodes.json` order. `build` is the game build number. `kvs` names the static KV set (`A` or `B`) for that build. |
+| `ep_meta` | Per-game metadata: `{"cols": ["match", "build", "kvs"], "rows": [[match, build, kvs], ...]}` in `episodes.json` order. `build` is the game build number. `kvs` names the static KV set (`A`, `B` or `C`, dota-tables' snapshots) for that build. |
 
 ### 8.3 Input checks (`data.check_input`)
 
@@ -745,9 +745,11 @@ GameTracking-Dota2. A KV set (`features.load_kv`) is a build's files: the `table
 `items.json`, the item attributes, the cast points and behaviour flags, and `game.json`. Every episode reads its own
 set's values; the export writes the last set's.
 
-The training modifier subset is `configs/modifier_inputs.json`: the modifiers seen in the five heroes' games (on the hero,
-the other mid hero of any kind, mid creeps and towers), `ids`, `names`, `mod_kinds`, `mod_kind` (name -> kind), plus
-selection statistics. It is a statistic of the training data, not a vocabulary.
+The training modifier subset is `configs/modifier_inputs.json`: 464 of the vocabulary's 636 modifiers, those seen in an
+early five-hero sample (Earthshaker, Sand King, Invoker, Queen of Pain, Void Spirit; on the hero, the other mid hero of
+any kind, mid creeps and towers), `ids`, `names`, `mod_kinds`, `mod_kind` (name -> kind), plus selection statistics. It is
+a statistic of that sample, not a vocabulary: the released model reads these 461 (3 always-on ones dropped), and a
+modifier outside them is not an input even when the data records it.
 
 ## 12. Weight-file extras
 
@@ -772,7 +774,7 @@ core `.b` lines. These extra tensors follow:
 | `type_logprior` | log of the training type frequencies (each at least 0.1) |
 | `trope`, `trms` | Temporal-core markers: rotary base, RMSNorm |
 | `layout` | `[5, world, hist (or L for whole games), band, bounty_period]` (5: this global layout) |
-| `crop` | A training crop's loss steps (`data.LOSS`, 300) |
+| `crop` | A training crop's loss steps (`data.LOSS`, 256) |
 | `tower_t2` | The export KV set's tower tier split (`tower_t2_min_dmg`) |
 | `chg.w`, `chg.b` | Act gate |
 | `inv1.*`, `inv2.*` | Inventory encoder |

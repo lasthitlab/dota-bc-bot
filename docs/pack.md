@@ -68,15 +68,15 @@ Training copies each pack into a local cache without the members it never reads 
 ## Training Usage
 
 ```bash
-# Colab TPU (caches trimmed raw + labels packs into /dev/shm/dotabc/<key>)
-python -m dotabc.training.train \
-  --data gs://YOUR_BUCKET/r742v2/pack_raw \
-  --labels gs://YOUR_BUCKET/r742v2/pack_labels \
-  --cache-dir auto --enc-type fast10 --width 64 --steps 10000
+# packs on a local disk (read in place)
+python -m dotabc.training.train --config configs/w64.json \
+  --data MidDuel/pack_raw --labels MidDuel/pack_labels --steps 70000
 
-# HPC GPU node (copies from network scratch to node-local $TMPDIR automatically)
-python -m dotabc.training.train \
-  --data $SCRATCH/dev/r742/pack_raw \
-  --labels $SCRATCH/dev/r742/pack_labels \
-  --cache-dir auto --expand device --enc-type fast10 --width 64 --steps 70000
+# packs in a bucket (needs the gcs extra; cached into /dev/shm/dotabc/<key> on a TPU VM)
+python -m dotabc.training.train --config configs/w64.json \
+  --data gs://BUCKET/MidDuel/pack_raw --labels gs://BUCKET/MidDuel/pack_labels --steps 70000
+
+# packs on a cluster's network file system (copied to the node-local $TMPDIR)
+python -m dotabc.training.train --config configs/w64.json \
+  --data /shared/MidDuel/pack_raw --labels /shared/MidDuel/pack_labels --cache-dir auto --steps 70000
 ```

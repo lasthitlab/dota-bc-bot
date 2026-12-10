@@ -33,38 +33,54 @@ uv sync --extra gpu          # the CUDA 12 build of jax, on a GPU machine
 ## Run
 
 ```
-uv run python scripts/train.py --config configs/w64.json --data DIR[,DIR..] --steps S --out out/model.txt --metrics out/m.json
+uv run python scripts/train.py --config configs/w64.json --data PACKS/pack_raw --labels PACKS/pack_labels \
+    --steps S --out out/model.txt --metrics out/m.json
 ```
 
-* `--data` takes one or more merged conversion directories (comma-joined). Each one must carry this package's vocab hash
-  (`meta.json` input.vocab); the loader refuses any other.
+* `--data` takes a directory of observation packs (MidDuel's `pack_raw/`) with `--labels` its label packs
+  (`pack_labels/`), or one or more merged conversion directories (comma-joined). Each one must carry this package's
+  vocab hash (`meta.json` input.vocab); the loader refuses any other.
 * `--config configs/w64.json` reads the recipe from a JSON object of field values (the flag names with underscores,
   e.g. `"tattn_heads": 4`). Flags given on the command line override it. `python -m dotabc.training.train` takes the same arguments.
-* `configs/w384.json` is the same recipe at width 384. The interface is the same and so are the output files.
+* `configs/w384.json` is the same recipe at width 384 (not trained for the release). The interface is the same and so
+  are the output files.
 * `DOTABC_RAM=1` reads the streams into RAM. By default they are memory-mapped.
 
 The test chain runs on CPU in about a minute: `JAX_PLATFORMS=cpu uv run python -m unittest tests.test_chain`.
+
+### The released model
+
+The release's W64 (dota-workshop's `w64`) is two runs of `configs/w64.json` on the first 129 MidDuel packs: 70k updates
+on the WSD schedule's plateau, saved at the end, then a 10k-update linear cooldown from that checkpoint (test nll 3.5892):
+
+```
+uv run python scripts/train.py --config configs/w64.json --data P/pack_raw --labels P/pack_labels \
+    --steps 70000 --save-at 70000 --metrics out/wsd/m.json
+uv run python scripts/train.py --config configs/w64.json --data P/pack_raw --labels P/pack_labels \
+    --steps 10000 --schedule cooldown --resume out/wsd/ckpt_70000.pkl --out out/model.txt --metrics out/m.json
+```
 
 ## The recipe
 
 | flag | value | |
 |---|---|---|
 | `--width` | 64 (384 in `w384.json`) | token / core width W |
-| `--layers`, `--latents`, `--ff-mult` | 2, 2, 2 | the token stack: gated-MLP blocks, each one's context is an attention pool of 2 learnt queries |
+| `--enc-type`, `--layers`, `--latents` | fast10, 2, 4 | the entity encoder (`Fast10SpatialEncoder`): 2 hops, each pooling the unit tokens into 4 latents (a softmax over the units per latent), a 4W SiLU MLP over the latents with mixing between them, and a per-unit bottleneck MLP gated by the latents' mean; the pooled state is the global token, the max over the units and the latents |
 | `--tattn`, `--tattn-heads`, `--band` | 6, 4, 256 | the temporal core: 6 causal self-attention blocks over the steps, rotary positions (base 10000), RMSNorm, linears without bias, bf16 matmuls; a step attends to the previous 255 steps and itself |
 | `--attn` | auto | the core's attention kernel: `cudnn` (cuDNN's fused attention, bf16 q / k / v, float32 softmax) on a GPU, `einsum` (masked einsum attention) otherwise; see "Attention kernels" below |
 | `--batch`, `--stream-chunk` | 64, 4 | crops per update; batches expanded on the device at a time |
 | `--lr` | min(2e-3, 2e-3 x 128 / W) | AdamW (b1 0.9, b2 0.999, eps 1e-8) |
-| `--adamw` | min(0.5, 18 / (lr x steps)) | decoupled weight decay, on the weight matrices only (biases, norms, embeddings of the `w`-less leaves excluded) |
-| `--warmup` | min(steps / 20, 1000) | linear warmup, then cosine decay to 0 at `--steps` |
+| `--adamw` | min(0.5, 18 / (lr x steps)); 0.1 in the recipe | decoupled weight decay, on the weight matrices only (biases, norms, embeddings of the `w`-less leaves excluded) |
+| `--schedule` | cosine (`wsd` in the recipe) | `cosine`: decay to 0 at `--steps`; `wsd`: constant after the warmup; `cooldown`: linear decay to 0 (resume a `wsd` checkpoint with it) |
+| `--warmup` | min(steps / 20, 1000) (0 on `cooldown`) | linear warmup |
 | `--eval-every` | steps / 22 | validation interval; the best validation `nll` is exported |
 | `--val-fold`, `--val-max` | 1, 2048 | the validation crops (stored split, below) |
-| `--cast-weight` | 0.1 | the cast heads' weight in the loss |
-| `--hist`, `--frame` | 0, lane | 300-step loss windows with no extra context; the lane frame |
+| `--cast-weight` | 1.0 | the cast heads' weight in the loss |
+| `--hist`, `--frame` | 0, lane | 256-step loss windows with no extra context; the lane frame |
 | `--kv-sets` | `A=6987,B=6997` | the static KV set of each game build (`dotatables/tables/builds/<build>` of dota-tables, or a directory of the same files); an episode names its set in `meta.json` ep_meta `kvs`; the last set goes into the export |
 | `--mod-vocab` | `configs/modifier_inputs.json` | the modifier subset fed to the model (3 always-on modifiers dropped) |
 
-These are fixed and have no flag: bf16 token stack, compact token layout. Whether the enemy sees our hero is not an input
+The entity encoder runs in bf16. Whether the enemy sees our hero is not an input
 (our token's feature 12 is 0). The standing order enters as globals: its type one-hot, a move's cell and its age.
 
 The inputs are game state only. The unit tokens carry no hand-derived last-hitting quantities (hits to kill, an attack's
@@ -84,7 +100,7 @@ A match never falls into two parts. Every POV hero (including Queen of Pain) is 
 
 ### Loss
 
-A crop is 300 steps. V marks the valid steps (the POV hero present and the label usable). Every term is summed over the
+A crop is 256 steps (`dotabc.data.dataset.LOSS`). V marks the valid steps (the POV hero present and the label usable). Every term is summed over the
 crop's steps and divided by the batch's valid step count.
 
 * **act gate**: binary cross-entropy of `chg` against "an order was issued at this step", on every valid step.
@@ -93,7 +109,7 @@ crop's steps and divided by the batch's valid step count.
 * **cell**: cross-entropy over the 64 move cells (16 directions x radii 200 / 400 / 800 / 1200) on order steps with a
   cell label.
 * **target**: cross-entropy over the unit slots and the 2 rune spots, on attack orders with a target.
-* **cast** (x 0.1): the slot pointer over our castable slots, then the cast's unit target and its point cell, conditioned
+* **cast** (x `--cast-weight`): the slot pointer over our castable slots, then the cast's unit target and its point cell, conditioned
   on the labelled slot (teacher forcing). Only labels whose slot can be cast count.
 * **item**: cross-entropy of the item-use head (the used inventory slot or none) on steps with a usable item.
 
@@ -121,13 +137,14 @@ cuDNN kernel's own numerics.
 
 #### GPU parity (L40S, 2026-11-28 UTC)
 
-One NVIDIA L40S, jax / jaxlib 0.12.0 (CUDA 12 plugin), the W64 config (`configs/w64.args`, now `configs/w64.json`), a 12-game sample (24
+Measured with the earlier token-stack entity encoder and 300-step crops; the temporal core and its kernels are the same.
+One NVIDIA L40S, jax / jaxlib 0.12.0 (CUDA 12 plugin), the W64 recipe of the time, a 12-game sample (24
 episodes, 311 crops of 300 steps; train 207 / val 78 / test 26 crops). Every crop's present steps are a prefix, so
 `--attn cudnn` takes the padding-causal encoding.
 
 **Kernels, one batch.** The run's first training batch (64 crops, 18289 present of 19200 steps) at the initial
 parameters. Each kernel is compared with `einsum`. The core output and the head logits are compared at the present
-steps; the loss and all 164 parameter gradients are compared everywhere. "f32" runs the token stack in float32 instead
+steps; the loss and all 164 parameter gradients are compared everywhere. "f32" runs the entity encoder in float32 instead
 of bf16. The core's matmuls are bf16 in both settings, and cuDNN takes only bf16 / fp16 operands, so the core has no
 float32 cuDNN variant. `ref32` is the einsum kernel computed in float32 from the same bf16 q / k / v. It shows how much
 of the difference comes from einsum's bf16 softmax alone.
@@ -194,14 +211,16 @@ quality.
 
 The tensors in `model.txt`, in order:
 
-1. `tok1`, `tok2`, `glob`. The token stack `layer{i}.{cin,gx,gc,ff1,ff2,pkv,po}.{w,b}`, `layer{i}.ln1`, `layer{i}.pq`.
+1. `tok1`, `glob`; `fast10` = [hops, latents] and `mod_bag` (1: the modifier bag's ReLU, trained on unpacked inputs; 0:
+   linear, trained on bit-packed inputs or a TPU); per hop `fast10.hop{i}.w_pool`, `fast10.hop{i}.lat.{mix_ln,mix_w,ff_ln}`,
+   `fast10.hop{i}.lat.{ff1,ff2}`, `fast10.hop{i}.lat.out_ln`, `fast10.hop{i}.{u_ff1,u_cin,u_ff2,u_gc}`.
 2. `pool`, `type`, `cell`, `q`, `k`, then `remb` (the rune-spot target keys).
 3. `tattn` = [blocks, heads, band], then per block `tattn{i}.{qkv,o,ff1,ff2}.w` and `tattn{i}.{ln1,ln2}`, then `tln`.
    The core's linears have no bias and it uses rotary positions, so there are no `.b` or `rel` tensors; `qkv.w` is
    [W, 3W] in the file ([W, 3, heads, W / heads] in the parameter tree). `export.load` refuses a file with
    `tattn{i}.rel` or `tattn{i}.*.b` lines (the format before the explicit core metadata).
-4. The ability encoder and cast heads `{ab1,ab2,qs,ks,cs,qu,ku,ccell}.{w,b}`, `abemb`, `abmax.{o,t}.{w,b}`.
-5. `mod.emb`, `mod.m1`, `mod.m2`, `mod.kemb`. `hkv`, `hemb`, `ukv`.
+4. The ability encoder and cast heads `{ab1,ab1_kv,qs,ks,cs,qu,ku,ccell}.{w,b}`, `abemb`, `abmax.{o,t}.{w,b}`.
+5. `mod.emb`, `mod.m1`. `hkv`, `hemb`, `ukv`.
 6. The extras:
 
 | extra | |
@@ -209,14 +228,15 @@ The tensors in `model.txt`, in order:
 | `type_logprior` [6] | log of the training labels' type frequencies, floored at 0.1 |
 | `trope` [1], `trms` [1] | rotary base 10000; RMSNorm in the core |
 | `layout` [5] | layout version 5, world frame (0 lane), history steps (0), band 256 (equal to the `tattn` band), bounty period 240 |
-| `crop` [1] | a training crop's loss steps (`dotabc.data.dataset.LOSS`, 300): a runtime resets the core context the way training crops it |
+| `crop` [1] | a training crop's loss steps (`dotabc.data.dataset.LOSS`, 256): a runtime resets the core context the way training crops it |
 | `tower_t2` [1] | the export KV set's tower tier split (`game.json` `tower_t2_min_dmg`): a tower above this base damage is tier 2+ |
 | `chg.{w,b}` | the act gate |
 | `inv1.{w,b}`, `inv2.{w,b}` | the inventory slots' encoder into the global token |
 
 `type.b` already includes the type mask, which is all zeros under the recipe.
 
-`dotabc.training.export.load(path)` reads `model.txt` back into a parameter tree plus the remaining extras.
+`dotabc.training.export.load(path)` reads `model.txt` back into a parameter tree plus the remaining extras. Only fast10
+models export and load; the token-stack encoder of earlier versions is gone.
 
 ### bf16 binary
 
@@ -226,11 +246,11 @@ uv run python scripts/export.py out/model.txt out/model.bin
 
 The binary format is the text header with `bot_neth`, then per tensor a line `NAME N h` followed by N bf16 values
 (uint16 little-endian, round to nearest even, NaN quieted). The meta tensors (`tattn`, `trope`, `trms`,
-`type_logprior`, `layout`, `crop`, `tower_t2`) are written as `NAME N d` with float64 values. The file is about 6x smaller than
+`type_logprior`, `layout`, `crop`, `tower_t2`, `fast10`, `mod_bag`) are written as `NAME N d` with float64 values. The file is about 6x smaller than
 the text one.
 
 
-## TPU Fast Host Feed & `--enc-type fast10`
+## The host feed
 
 ### C++17 OpenMP Host Expander (`--expand host`, default on TPU)
 On TPU (`--expand auto` -> `host`), `dotabc.data.expand_cpu` compiles `dotabc/data/_expand_cpu.cpp` once into `$DOTABC_CACHE_DIR` (keyed by source hash + CPU architecture fingerprint) using `g++` or `clang++` with `-O3 -march=native -fopenmp`.
@@ -239,11 +259,12 @@ On TPU (`--expand auto` -> `host`), `dotabc.data.expand_cpu` compiles `dotabc/da
 - **GIL-free gather**: `streams.gather()` uses `gather_runs_f` in the same `.so` with cached per-part pointers on `ChunkedArray` (non-contiguous unmounted lazy placeholders store `0` and safely return `-1` if ever hit).
 - **Two-stage pipeline**: `Feed.segments()` runs `packed()` / `IT.batch()` / `small.batch()` concurrently in Stage 1 and overlaps OpenMP `expand_host()` in Stage 2.
 
-### `--enc-type fast10` (Experimental Training-Side Architecture)
-Pass `--enc-type fast10` (with `--layers 2 --latents 4`) to use the TPU-friendly decoupled frontend + O(N) interleaved 2-hop `Fast10SpatialEncoder`:
+### Modifier bit-packing
 
-- **Host modifier bitpacking**: When `enc_type == "fast10"` and the C++ expander is active, `_expand_cpu.cpp` directly emits `uint32[B, T, U, 15]` bitpacked modifier masks and `bf16[B, T, U, 3]` summed modifier scalars (`expand=host-cpp(omp,bitpack)`), eliminating on-TPU bitpacking overhead (~32 ms/step saved).
-- **Export status**: Legacy C++ bot text export (`model.txt`) currently only supports `--enc-type stack`. Training with `--enc-type fast10` skips text export while still writing `metrics.json` and `.pkl` checkpoints (`--save-at`).
+With the C++ expander active, `_expand_cpu.cpp` emits each unit's modifiers as `uint32[B, T, U, 15]` bit masks and
+`bf16[B, T, U, 3]` summed modifier scalars (`expand=host-cpp(omp,bitpack)`), and the encoder's modifier bag runs linear
+on them (the export's `mod_bag 0`). On a GPU with `--expand device` the bag takes the unpacked inputs and its ReLU
+(`mod_bag 1`, the released model).
 
 ### Feed & Step Profiling Switches (`DOTABC_PROF*`, off by default)
 - `DOTABC_PROF=1`: logs per-chunk `frames`, `pack`, `expand`, `h2d`, `body`, `get_wait`, `put_wait` timings and effective `upd/s`.
@@ -251,4 +272,4 @@ Pass `--enc-type fast10` (with `--layers 2 --latents 4`) to use the TPU-friendly
 - `DOTABC_PROF_BENCH=1`: runs an isolated one-shot microbenchmark (`packed`, `small.batch`, `IT.batch`, OpenMP thread sweep for `expand_host`, and `device_put` bandwidth).
 - `DOTABC_PROF_STEP=1`: runs an isolated ablation of the compiled training step (forward vs fwd+bwd, temporal core, attention kernel, `fast10` spatial hops, item head, and modifier bitpack).
 - `DOTABC_PROF_PACK=1`: profiles `stream.packed()` with `cProfile`.
-- **Unified `dotapack` v1 data path (`docs/pack.md`)**: raw (`NNNN.tar`) and label (`NNNN.labels.tar`) packs are materialized to `--cache-dir` (`auto`: `/dev/shm` on Colab, `$TMPDIR` on HPC clusters, in-place mmap on local SSD) and decoded per-block on demand via C++ OpenMP `libzstd` (`BlockFrameStore`), enabling global shuffle with `get_wait = 0 ms` (~55 upd/s W64 on Colab v5e1, ~94 upd/s W64 on an H200).
+- **Unified `dotapack` v1 data path (`docs/pack.md`)**: raw (`NNNN.tar`) and label (`NNNN.labels.tar`) packs are materialized to `--cache-dir` (`auto`: `/dev/shm` on Colab, `$TMPDIR` on HPC clusters, in-place mmap on local SSD) and decoded per-block on demand via C++ OpenMP `libzstd` (`BlockFrameStore`), enabling global shuffle with `get_wait = 0 ms` (~55 upd/s W64 on a TPU v5e-1, ~94 upd/s on an H200).

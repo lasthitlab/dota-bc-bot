@@ -35,7 +35,7 @@ class Chain(unittest.TestCase):
         a = train.parse_args(["--config", str(cfg), "--data", "D", "--steps", "100", "--width", "128", "--lr", "1e-3"])
         self.assertEqual((a.model.width, a.batch, a.frame, a.lr), (128, 64, "lane", 1e-3))
         r = a.resolved()
-        self.assertEqual((r.warmup, r.eval_every, r.adamw), (5, 4, min(0.5, 18 / (1e-3 * 100))))
+        self.assertEqual((r.warmup, r.eval_every, r.adamw, r.schedule), (5, 4, 0.1, "wsd"))  # the recipe fixes adamw
         self.assertEqual(list(r.flat())[:5], ["data", "out", "metrics", "width", "layers"])
         with self.assertRaises(SystemExit):
             train.parse_args(["--config", str(cfg), "--steps", "1"])   # --data missing
@@ -61,7 +61,10 @@ class Chain(unittest.TestCase):
             self.assertTrue(names[1].startswith("vocab "))
             policy, W, extra = export.load(out)
             self.assertEqual(W, 64)
-            self.assertEqual(set(extra), {"type_logprior", "trope", "trms", "layout", "crop", "tower_t2"})
+            self.assertEqual(set(extra), {"type_logprior", "trope", "trms", "layout", "crop", "tower_t2", "fast10", "mod_bag"})
+            self.assertEqual(extra.pop("fast10").tolist(), [2, 4])
+            mod_bag = int(extra.pop("mod_bag")[0])
+            self.assertEqual(mod_bag, 1)  # CPU, unpacked inputs: the ReLU bag
             self.assertEqual(extra["layout"][0], consts.LAYOUT_VERSION)
             names = [l.split(" ", 1)[0] for l in out.read_text().splitlines()[1:]]
             self.assertFalse([n for n in names if n.startswith("tattn") and (n.endswith(".rel") or n.endswith(".b"))])
@@ -76,7 +79,7 @@ class Chain(unittest.TestCase):
                 "inv2.w": np.asarray(policy.inv2.w[...], np.float32),
                 "inv2.b": np.asarray(policy.inv2.b[...], np.float32),
             }
-            export.export(policy, W, again, extra, band=int(extra["layout"][3]))
+            export.export(policy, W, again, extra, band=int(extra["layout"][3]), mod_bag=mod_bag)
             self.assertEqual(out.read_bytes(), again.read_bytes())
             export.convert_bf16(out, Path(td, "model.bin"))
             b = Path(td, "model.bin").read_bytes()

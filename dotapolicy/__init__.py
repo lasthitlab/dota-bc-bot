@@ -15,7 +15,6 @@ from dotapolicy.policy import (
     NoBiasBF16Linear,
     PolicyOutputs,
     TemporalCore,
-    TokenStackBlock,
     resolve_layout,
     resolve_tattn_heads,
 )
@@ -37,7 +36,6 @@ __all__ = [
     "NoBiasBF16Linear",
     "PolicyOutputs",
     "TemporalCore",
-    "TokenStackBlock",
     "attention",
     "can_issue",
     "consts",

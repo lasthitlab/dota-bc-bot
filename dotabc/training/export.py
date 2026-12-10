@@ -1,7 +1,7 @@
 """Everything the trained policy is shipped as: the text weight file, its bf16 binary form and the companions.
 
 model.txt (text): a header "bot_net 3 W NF NG MAXU NTYPE NCELL", then one line per tensor "name n v1 .. vn" (a matrix
-[in, out] row-major) in tensors()'s order, then the extra tensors (masks, markers, the type prior, the layout meta, the
+[in, out] row-major) in tensors()'s order, then the extra tensors (the type prior, the layout meta, the
 crop length, the tower tier split, the act gate, the inventory maps); docs/training.md lists them. load() reads it
 back into a parameter tree. The temporal core is "tattn" = [blocks, heads, band] (explicit metadata), then per block
 tattn{i}.{qkv,o,ff1,ff2}.w (no biases) and tattn{i}.{ln1,ln2}, then tln.
@@ -31,24 +31,36 @@ from dotabc.common import print0
 from dotabc.consts import BOUNTY_PERIOD, EFFECTS, MAXU, NCELL, NF, NG, NTYPE, POWER_PERIOD, WAVE_PERIOD
 
 VERSION_TATTN = 3   # the file version of a model with the temporal attention core
-ABILITY_LINEAR = ["ab1", "ab2", "qs", "ks", "cs", "qu", "ku", "ccell"]  # the ability tokens and the cast heads
-GDSQ_LINEAR = ["cin", "gx", "gc", "ff1", "ff2", "pkv", "po"]
+HOP_LINEAR = ["u_ff1", "u_cin", "u_ff2", "u_gc"]  # a fast10 hop's per-unit layers, after its latent block
 TATTN_LINEAR = ["qkv", "o", "ff1", "ff2"]
+CAST_LINEAR = (("qs", "qs"), ("ks", "ks_"), ("cs", "cs"), ("qu", "qu"), ("ku", "ku"), ("ccell", "ccell"))
 
 
 def _lin_pair(prefix: str, mod: Any) -> list[tuple[str, Any]]:
     return [(f"{prefix}.w", mod.w[...]), (f"{prefix}.b", mod.b[...])]
 
 
-def tensors(policy: Any, band: int) -> list[tuple[str, np.ndarray]]:
-    """The weight file's tensors in its order, read directly from a MidLanePolicy (Flax NNX)."""
-    out: list[tuple[str, Any]] = []
-    for name in ("tok1", "tok2", "glob"):
-        out += _lin_pair(name, getattr(policy, name))
-    for i, blk in enumerate(policy.layers):
-        for name in GDSQ_LINEAR:
-            out += _lin_pair(f"layer{i}.{name}", getattr(blk, name))
-        out += [(f"layer{i}.ln1", blk.ln1[...]), (f"layer{i}.pq", blk.pq[...])]
+def tensors(policy: Any, band: int, mod_bag: int) -> list[tuple[str, np.ndarray]]:
+    """The weight file's tensors in its order, read directly from a fast10 MidLanePolicy (Flax NNX).
+
+    Args:
+        policy: the policy (enc_type fast10, the plain ReLU core).
+        band: the core's attention band.
+        mod_bag: the modifier bag's activation the weights were trained with: 1 relu (ModifierEncoder.call_bag_fast,
+            unpacked inputs), 0 linear (bit-packed inputs or TPU).
+    """
+    assert policy.fast10 is not None, "only the fast10 encoder exports"
+    assert policy.args.core_moe == "none" and not policy.args.core_width, "only the plain ReLU core exports"
+    enc = policy.fast10
+    out: list[tuple[str, Any]] = _lin_pair("tok1", policy.tok1) + _lin_pair("glob", policy.glob)
+    out += [("fast10", np.array([len(enc.hops), enc.latents])), ("mod_bag", np.array([mod_bag]))]
+    for i, hop in enumerate(enc.hops):
+        p, lat = f"fast10.hop{i}", hop.lat_blk
+        out += _lin_pair(f"{p}.w_pool", hop.w_pool)
+        out += [(f"{p}.lat.mix_ln", lat.mix_ln[...]), (f"{p}.lat.mix_w", lat.mix_w[...]), (f"{p}.lat.ff_ln", lat.ff_ln[...])]
+        out += _lin_pair(f"{p}.lat.ff1", lat.ff1) + _lin_pair(f"{p}.lat.ff2", lat.ff2) + [(f"{p}.lat.out_ln", lat.out_ln[...])]
+        for name in HOP_LINEAR:
+            out += _lin_pair(f"{p}.{name}", getattr(hop, name))
     for name, attr in (("pool", "pool"), ("type", "type_head"), ("cell", "cell_head"), ("q", "tgt_q"), ("k", "tgt_k")):
         out += _lin_pair(name, getattr(policy, attr))
     out += [("remb", policy.remb[...])]
@@ -61,27 +73,32 @@ def tensors(policy: Any, band: int) -> list[tuple[str, np.ndarray]]:
             out += [(f"tattn{i}.{name}.w", np.reshape(w, (np.shape(w)[0], -1)))]
         out += [(f"tattn{i}.ln1", blk.ln1[...]), (f"tattn{i}.ln2", blk.ln2[...])]
     out += [("tln", policy.temporal.tln[...])]
-    for name, attr in (("ab1", "ab1"), ("ab2", "ab2"), ("qs", "qs"), ("ks", "ks_"), ("cs", "cs"),
-                       ("qu", "qu"), ("ku", "ku"), ("ccell", "ccell")):
+    out += _lin_pair("ab1", policy.ab1) + (_lin_pair("ab1_kv", policy.ab1_kv) if policy.ab1_kv is not None else [])
+    for name, attr in CAST_LINEAR:
         out += _lin_pair(name, getattr(policy, attr))
     out += [("abemb", policy.abemb[...])]
     out += _lin_pair("abmax.o", policy.abmax_o) + _lin_pair("abmax.t", policy.abmax_t)
-    out += [("mod.emb", policy.mod.emb[...])] + _lin_pair("mod.m1", policy.mod.m1) + _lin_pair("mod.m2", policy.mod.m2)
-    out += [("mod.kemb", policy.mod.kemb[...])]
+    out += [("mod.emb", policy.mod.emb[...])] + _lin_pair("mod.m1", policy.mod.m1)
     out += _lin_pair("hkv", policy.hkv) + [("hemb", policy.hemb[...])] + _lin_pair("ukv", policy.ukv)
     return [(n, np.asarray(a, np.float32)) for n, a in out]
 
 
-def export(policy: Any, width: int, path: Path, extra: dict[str, np.ndarray] | None = None, *, band: int) -> None:
-    """Write the text weight file from a MidLanePolicy."""
+def export(policy: Any, width: int, path: Path, extra: dict[str, np.ndarray] | None = None, *, band: int,
+           mod_bag: int) -> None:
+    """Write the text weight file from a fast10 MidLanePolicy (tensors(), then the extra tensors)."""
     lines = [f"bot_net {VERSION_TATTN} {width} {NF} {NG} {MAXU} {NTYPE} {NCELL}"]
-    for name, a in tensors(policy, band) + [(n, np.asarray(v, np.float32)) for n, v in (extra or {}).items()]:
+    for name, a in tensors(policy, band, mod_bag) + [(n, np.asarray(v, np.float32)) for n, v in (extra or {}).items()]:
         lines.append(f"{name} {a.size} " + " ".join(f"{v:.9g}" for v in a.reshape(-1)))
     Path(path).write_text("\n".join(lines) + "\n")
 
 
 def load(path: Path) -> tuple[Any, int, dict[str, np.ndarray]]:
-    """Read a text weight file back into a MidLanePolicy (Flax NNX)."""
+    """Read a text weight file back into a fast10 MidLanePolicy (Flax NNX).
+
+    Returns:
+        (policy, width, the file's remaining tensors: the meta (fast10, mod_bag, type_logprior, layout, ...) and the
+        tensors written as extras).
+    """
     import jax
     import jax.numpy as jnp
     from dotabc.models.policy import MidLanePolicy, ModelArgs
@@ -98,30 +115,39 @@ def load(path: Path) -> tuple[Any, int, dict[str, np.ndarray]]:
             continue
         flat[f[0]] = np.array([float(v) for v in f[2:]], np.float32)
         assert len(flat[f[0]]) == int(f[1]), f[:2]
+    assert "fast10" in flat, f"{path}: not a fast10 model (the token-stack encoder is no longer supported)"
 
+    hops, M = (int(v) for v in flat["fast10"])
     nl, heads, band = (int(v) for v in flat.pop("tattn"))
-    old = sorted(k for k in flat if k.startswith("tattn") and (k.endswith(".rel") or k.endswith(".b")))
-    assert not old, f"{path}: core offset tables / biases {old[:3]}"
     assert "layout" not in flat or int(flat["layout"][3]) == band, (f"{path}: tattn band {band}", flat["layout"])
-
-    n_layers = sum(1 for k in flat if k.startswith("layer") and k.endswith(".ln1"))
-    latents = flat["layer0.pq"].size // W if n_layers else 2
     nab = flat["abemb"].size // W
     nmod = flat["mod.emb"].size // W - 1
     n_items = flat["inv1.w"].size // W
     n_remb = flat["remb"].size // W
 
-    args = ModelArgs(width=W, layers=n_layers, latents=latents, tattn=nl, tattn_heads=heads, band=band)
+    args = ModelArgs(width=W, layers=hops, latents=M, tattn=nl, tattn_heads=heads, band=band, enc_type="fast10")
     policy = MidLanePolicy(args, jax.random.PRNGKey(0), items=n_items, abmod=(nab, nmod), rune_targets=n_remb)
 
     def _set_lin(mod: Any, name: str, i: int, o: int) -> None:
         mod.w[...] = jnp.asarray(flat.pop(f"{name}.w").reshape(i, o))
         mod.b[...] = jnp.asarray(flat.pop(f"{name}.b"))
 
+    def _set(param: Any, name: str) -> None:
+        param[...] = jnp.asarray(flat.pop(name).reshape(np.shape(param[...])))
+
     _set_lin(policy.tok1, "tok1", NF, W)
-    _set_lin(policy.tok2, "tok2", W, W)
     _set_lin(policy.glob, "glob", NG, W)
-    _set_lin(policy.pool, "pool", 2 * W, W)
+    for i, hop in enumerate(policy.fast10.hops):
+        p, lat = f"fast10.hop{i}", hop.lat_blk
+        _set_lin(hop.w_pool, f"{p}.w_pool", W, M)
+        for name in ("mix_ln", "mix_w", "ff_ln", "out_ln"):
+            _set(getattr(lat, name), f"{p}.lat.{name}")
+        _set_lin(lat.ff1, f"{p}.lat.ff1", W, 4 * W)
+        _set_lin(lat.ff2, f"{p}.lat.ff2", 4 * W, W)
+        for name in HOP_LINEAR:
+            mod = getattr(hop, name)
+            _set_lin(mod, f"{p}.{name}", *np.shape(mod.w[...]))
+    _set_lin(policy.pool, "pool", (M + 2) * W, W)
     _set_lin(policy.type_head, "type", W, NTYPE)
     _set_lin(policy.cell_head, "cell", W, NCELL)
     _set_lin(policy.tgt_q, "q", W, W)
@@ -137,43 +163,29 @@ def load(path: Path) -> tuple[Any, int, dict[str, np.ndarray]]:
         blk.ln2[...] = jnp.asarray(flat.pop(f"tattn{i}.ln2"))
     policy.temporal.tln[...] = jnp.asarray(flat.pop("tln"))
 
-    ka = flat["ab1.w"].size // W
-    _set_lin(policy.ab1, "ab1", ka, W)
-    _set_lin(policy.ab2, "ab2", W, W)
-    policy.abemb[...] = jnp.asarray(flat.pop("abemb").reshape(-1, W))
+    _set_lin(policy.ab1, "ab1", flat["ab1.w"].size // W, W)
+    if policy.ab1_kv is not None:
+        _set_lin(policy.ab1_kv, "ab1_kv", flat["ab1_kv.w"].size // W, W)
+    _set(policy.abemb, "abemb")
     _set_lin(policy.ccell, "ccell", W, NCELL)
-    for name, attr in (("qs", "qs"), ("ks", "ks_"), ("cs", "cs"), ("qu", "qu"), ("ku", "ku")):
+    for name, attr in CAST_LINEAR[:-1]:
         _set_lin(getattr(policy, attr), name, W, W)
     _set_lin(policy.abmax_o, "abmax.o", W, W)
     _set_lin(policy.abmax_t, "abmax.t", W, W)
-    policy.mod.emb[...] = jnp.asarray(flat.pop("mod.emb").reshape(-1, W))
+    _set(policy.mod.emb, "mod.emb")
     _set_lin(policy.mod.m1, "mod.m1", 3, W)
-    _set_lin(policy.mod.m2, "mod.m2", W, W)
-    policy.mod.kemb[...] = jnp.asarray(flat.pop("mod.kemb").reshape(-1, W))
     _set_lin(policy.hkv, "hkv", flat["hkv.w"].size // W, W)
-    policy.hemb[...] = jnp.asarray(flat.pop("hemb").reshape(-1, W))
+    _set(policy.hemb, "hemb")
     _set_lin(policy.ukv, "ukv", flat["ukv.w"].size // W, W)
     _set_lin(policy.inv1, "inv1", n_items, W)
     _set_lin(policy.inv2, "inv2", W, W)
-    policy.remb[...] = jnp.asarray(flat.pop("remb").reshape(-1, W))
-
-    for i, blk in enumerate(policy.layers):
-        K = flat[f"layer{i}.pq"].size // W
-        _set_lin(blk.cin, f"layer{i}.cin", W, W)
-        _set_lin(blk.gx, f"layer{i}.gx", W, W)
-        _set_lin(blk.gc, f"layer{i}.gc", W, W)
-        _set_lin(blk.ff1, f"layer{i}.ff1", W, 2 * W)
-        _set_lin(blk.ff2, f"layer{i}.ff2", 2 * W, W)
-        _set_lin(blk.pkv, f"layer{i}.pkv", W, 2 * W)
-        _set_lin(blk.po, f"layer{i}.po", K * W, W)
-        blk.ln1[...] = jnp.asarray(flat.pop(f"layer{i}.ln1"))
-        blk.pq[...] = jnp.asarray(flat.pop(f"layer{i}.pq").reshape(K, W))
+    _set(policy.remb, "remb")
     return policy, W, flat
 
 
 # --------------------------------------------------------------------------------------------------- bf16 binary
 
-META = {"tattn", "trope", "trms", "type_logprior", "layout", "crop", "tower_t2"}
+META = {"tattn", "trope", "trms", "type_logprior", "layout", "crop", "tower_t2", "fast10", "mod_bag"}
 
 
 def to_bf16(a: np.ndarray) -> np.ndarray:
@@ -282,8 +294,10 @@ def write_game(path: str | Path, kv: dict, name: str = "") -> None:
                                      sort_keys=True) + "\n")
 
 
-def write_model(out: str | Path, policy: Any, width: int, yt_train: np.ndarray, layout: list, trope: float) -> None:
-    """Write model.txt, model_inputs.txt, model_items.txt, model_game.json and model_items.npz beside out."""
+def write_model(out: str | Path, policy: Any, width: int, yt_train: np.ndarray, layout: list, trope: float,
+                mod_bag: int) -> None:
+    """Write model.txt, model_inputs.txt, model_items.txt, model_game.json and model_items.npz beside out
+    (mod_bag: tensors()'s)."""
     from dotabc.data.dataset import LOSS
     out = Path(out)
     prior = np.bincount(yt_train, minlength=NTYPE).astype(np.float64)
@@ -310,7 +324,7 @@ def write_model(out: str | Path, policy: Any, width: int, yt_train: np.ndarray, 
         for k in ih_names for x in ("w", "b")
     })
     export_items(hz, out.with_name(out.stem + "_items.txt"))
-    export(policy, width, out, extra, band=int(layout[3]))
+    export(policy, width, out, extra, band=int(layout[3]), mod_bag=mod_bag)
     inputs.export_names(out.with_name(out.stem + "_inputs.txt"), policy.mod is not None)
     write_game(out.with_name(out.stem + "_game.json"), inputs.KV, (inputs.KVS or [""])[-1])
     print0("saved", out, *(out.with_name(out.stem + s) for s in ("_items.txt", "_inputs.txt", "_game.json")))
