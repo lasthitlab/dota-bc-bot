@@ -8,7 +8,7 @@
 <img alt="Data License" src="https://img.shields.io/badge/Data_License-CC_BY--NC_4.0-f5de53"/>
 <img alt="Game Version" src="https://img.shields.io/badge/Dota_2-7.42_%7C_7.42a-c23c2a"/>
 
-**Technical Report (coming soon)** | **[Dataset (Hugging Face)](https://huggingface.co/datasets/lasthitlab/MidDuel)**
+**[Technical Report](https://github.com/lasthitlab/midduel-report)** | **[Dataset (Hugging Face)](https://huggingface.co/datasets/lasthitlab/MidDuel)**
 
 </div>
 
