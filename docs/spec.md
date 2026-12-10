@@ -403,14 +403,14 @@ Who attacks whom: one row per attack. `WholeStream.attacks()` loads the table as
 | field | type | meaning |
 |---|---|---|
 | `ep` | int | Game index (0-based, file order) |
-| `match` | str | Opaque match id. Both sides of a match share it. |
+| `match` | str | The replay's public match id. Both sides of a match share it. |
 | `pov` | str | POV side: `"rad"` or `"dire"`. Sets the radiant flag G[36] in the world frame. |
 | `hero`, `them` | str | POV hero and opponent, as replay class names without their prefix (e.g. `Void_Spirit`, `SandKing`, `QueenOfPain`). `dotabc.consts.hero_key` maps them to internal names. |
 | `steps` | int | Number of steps (0.1 s each) from the horn |
 | `split` | str | `"train"` or `"test"` |
 | `fold` | int | 0-3 for train, -1 for test |
 | `grid` | int | Crop-grid offset in [0, 300). It overrides the derived offset (section 3.2). |
-| `lane` | str | Opaque episode label (informational) |
+| `lane` | str | Episode label: match id, replay-clock offset and POV hero (informational) |
 | `true_start_s`, `offset_s`, `clock_basis` | float, float, str | Time of step 0 on the game clock (0 = horn), and the replay-clock offset with its basis. Informational. |
 | `seed`, `order_dt`, `source` | int, float, str | Constant bookkeeping fields (0, 0.0, `"heroes"`) |
 
