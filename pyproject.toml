@@ -26,7 +26,7 @@ gpu = ["jax[cuda12]==0.12.0"]
 gcs = ["google-cloud-storage"]
 
 [tool.uv.sources]
-dotatables = { git = "https://github.com/lasthitlab/dota-tables", rev = "8797832b643d886d70005f469b282176009aac68" }
+dotatables = { git = "https://github.com/lasthitlab/dota-tables", rev = "3742a01822b0b6a16570d6cbca2d5300464af2a1" }
 
 [build-system]
 requires = ["hatchling"]
