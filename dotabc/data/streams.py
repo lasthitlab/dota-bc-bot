@@ -256,7 +256,7 @@ def gather(S: dict, ids: Any, cap: dict[str, tuple[int, ...]] | None = None, thr
             _GATHER_FALLBACK_WARNED = True
             import warnings
             warnings.warn(
-                "[dotabc.streams] gather_runs_f fell back to Python copy_into "
+                "[dotabc.data.streams] gather_runs_f fell back to Python copy_into "
                 "(non-contiguous or unmounted placeholder part hit).",
                 RuntimeWarning,
                 stacklevel=2,

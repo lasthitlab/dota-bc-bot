@@ -13,10 +13,7 @@ from __future__ import annotations
 
 import argparse
 import concurrent.futures
-import functools
 import json
-import queue
-import threading
 import time
 from pathlib import Path
 from typing import Any
@@ -145,9 +142,7 @@ def bench_data(batch: int, T: int, warmup: int, iters: int) -> dict[str, Any]:
     rad = np.ones(batch, np.int8)
 
     # 1. Host gather
-    t0 = time.perf_counter()
-    P = streams.gather(S, ids, cap)
-    gather_first = time.perf_counter() - t0
+    P = streams.gather(S, ids, cap)  # warm-up (not timed)
     g_times = []
     for _ in range(iters):
         ta = time.perf_counter()
@@ -232,7 +227,6 @@ def _resolve_in_dtype(flag: str):
 def _make_synthetic_batch(
     batch: int, T: int, units_active: int = 12, mods_active: int = 2, seed: int = 0, in_dtype=None,
 ):
-    import jax
     import jax.numpy as jnp
     rng = np.random.default_rng(seed)
     f16 = in_dtype if in_dtype is not None else _resolve_in_dtype("auto")

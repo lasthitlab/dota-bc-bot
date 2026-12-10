@@ -2,9 +2,9 @@
 
 This document specifies the converted behaviour-cloning dataset read by the `dotabc` package and the arrays its model
 consumes. It is also the technical section of the dataset card. The code is the reference: where this text and the code
-disagree, the code wins. The column construction lives in `dotabc.streams.expand`, the loader in `dotabc.data`, the
-ability, modifier, KV and inventory inputs in `dotabc.inputs`, the network in `dotabc.model`, and the weight files in
-`dotabc.export`.
+disagree, the code wins. The column construction lives in `dotabc.data.streams.expand`, the loader in
+`dotabc.data.dataset`, the ability, modifier, KV and inventory inputs in `dotabc.data.features` (`features.*` below),
+the network in `dotapolicy.policy`, and the weight files in `dotabc.training.export`.
 Training and the weight-file export are covered in [training.md](training.md).
 
 Contents
@@ -65,7 +65,7 @@ games, blocks and sidecar `ep` values are renumbered across them.
 | `{t}.cnt.npy`, t in `u m a g h` | int64 `[E, 5]` | Per block, the counts of table t's streams: (tracks, runs, rows, events, d8). |
 | `{t}.{s}.bin`, s in `tk tn rs rl base mode ev d8` | raw little-endian arrays; dtype and shape in `meta.json` `files["{t}.{s}"]` | Table t's track streams, flat over all blocks in block order (section 4). |
 | `small_lane.npz`, `small_world.npz` | npz of `[G, Tg, ...]` arrays | Labels, validity and per-step token counts per game, one file per frame (section 6). |
-| `items.parquet`, `item_labels.parquet` | parquet | POV hero inventory spans and item-use labels (section 7.1). Required by `dotabc.train`. |
+| `items.parquet`, `item_labels.parquet` | parquet | POV hero inventory spans and item-use labels (section 7.1). Required by `dotabc.training.train`. |
 | `kills.parquet` | parquet | Lane-creep deaths (section 7.2). |
 | `vecs.parquet` | parquet | Vector-targeted casts: start point and second point (section 7.3). |
 | `attacks.parquet` | parquet | Who attacks whom over time (section 7.4). |
@@ -122,7 +122,7 @@ over crops:
 
 - Crops of the validation fold beyond the cap are used for neither val nor train.
 - Both sides of a match share the same split and fold. The function asserts that no match falls in two parts.
-- `dotabc.train` also drops train crops that have no valid label step.
+- `dotabc.training.train` also drops train crops that have no valid label step.
 
 ## 4. The track streams
 
@@ -157,14 +157,14 @@ Every value is an integer: int16 on disk, int32 after decoding.
 
 `{t}.cnt.npy` gives each block's counts. A reader gathers a block's slice of each stream with the cumulative sums of
 those counts: `tk tn base mode` by tracks, `rs rl` by runs, `ev` by events, `d8` by the d8 count. The rows count gives
-the row base for `ev`. `dotabc.streams.decode_table` is the reference decoder: it uses scatters, forward fills and
+the row base for `ev`. `dotabc.data.streams.decode_table` is the reference decoder: it uses scatters, forward fills and
 segmented cumulative sums, under `jit`.
 
 Within a step, the u rows decode in `ent` order. That order breaks ties in the slot order (section 9.1).
 
 ## 5. Stored tables and their columns
 
-The column order below is the on-disk order (`dotabc.data.TABLES6`). Scales are those of the stored integers.
+The column order below is the on-disk order (`dotabc.data.streams.TABLES`). Scales are those of the stored integers.
 
 ### 5.1 u: units (key `ent`, 41 columns)
 
@@ -305,7 +305,7 @@ The converter applies these labelling rules:
 - A cast click while the ability is already in its wind-up is not a label.
 - A rune pickup is an attack label on that spot.
 
-`dotabc.train` applies further rules:
+`dotabc.training.train` applies further rules:
 
 - A cast-type step with no cast label (an item or a talent) is invalid.
 - `Yg` is set to -1 on cast steps.
@@ -342,7 +342,7 @@ they are specified in dota-parse's documentation.
 | `slot` | int8 | Inventory slot used |
 | `item` | int16 | Item id. The label counts only if the slot holds this item at that step. |
 
-`dotabc.inputs.build_items` turns these into the item inputs (section 9.6).
+`dotabc.data.features.build_items` turns these into the item inputs (section 9.6).
 
 ### 7.2 kills.parquet
 
@@ -374,15 +374,15 @@ One row per vector-targeted cast of ours. Among the five heroes, the only such a
 | `vx vy` | int16 | Second point (the vector order sent just before the click), lane frame |
 | `wpx wpy wvx wvy` | int16 | The same points, world frame |
 
-`WholeStream.vec_labels(K)` turns these rows into direction labels `[crops, L]` int16 (`dotabc.data.direction_labels`):
+`WholeStream.vec_labels(K)` turns these rows into direction labels `[crops, L]` int16 (`dotabc.data.dataset.direction_labels`):
 
 - The label is the angle from start point to second point, in K centred bins. The default is K = 16. Bin 0 points along
   +x and bins go counter-clockwise, the same as the cell head's directions.
 - The value is -1 where there is no label, or where the two points are closer than 16 units apart.
 - A row counts only at a step whose `Ys` equals its slot.
 
-Only the direction is labelled, because the remnant's length is fixed. **The direction head is not wired into
-`dotabc.model` / `dotabc.train` yet** (the head is `dotabc.model.vec_*`, not wired into forward or the loss). These labels are provided for that head.
+Only the direction is labelled, because the remnant's length is fixed. **The model has no direction head yet**
+(nothing in `dotapolicy.policy` or `dotabc.training.train` reads these labels). They are provided for such a head.
 
 ### 7.4 attacks.parquet
 
@@ -454,7 +454,7 @@ sets are applied at load time, never at conversion. Other `input` fields are inf
 ## 9. Model input arrays
 
 `WholeStream.expand_dev(packed(ids))` returns 11 arrays for a batch of n crops of L steps. The expansion first builds
-L + 1 steps and then drops the leading one. `dotabc.model.forward` consumes them.
+L + 1 steps and then drops the leading one. `MidLanePolicy.forward` (`dotapolicy.policy`) consumes them.
 
 | array | dtype | shape | content |
 |---|---|---|---|
@@ -570,7 +570,7 @@ token's seen column (X[12] of slot 0) is 0.
 - The model embeds each pair as `relu(emb[id] + kemb[kind] + m1(features))`. It sums the pairs per token and adds
   `m2(sum)` to the token.
 
-The pair features come from `inputs.mod_features`:
+The pair features come from `features.mod_features`:
 
 | # | feature |
 |---|---|
@@ -607,7 +607,7 @@ only" columns are 0 on their rows.
 - Each row is encoded and has a learnt embedding of its id added.
 - Each hero's rows (ours, theirs) are max-pooled. The result is added to our hero's token, and to their hero's token when that hero
   is seen this step (X[1] and X[12]).
-- **Castable slot** (`inputs.can_issue`): a slot of ours is castable when it is present, learnt (A[9]) and castable
+- **Castable slot** (`features.can_issue`): a slot of ours is castable when it is present, learnt (A[9]) and castable
   (A[14]), not hidden (A[16]), and not passive (A[26]). This one rule sets the support of the slot pointer, decides
   whether a cast label counts, and decides whether the cast type is offered.
 
@@ -615,7 +615,7 @@ only" columns are 0 on their rows.
 
 `HI[:, 0]` and `HI[:, 1]` are hero ids. `HI[:, 2]` is the episode's KV set index.
 
-- Hero ids are 1-based over the sorted hero keys of the KV `heroes` table (`inputs.HERO_ID`). 0 means unknown.
+- Hero ids are 1-based over the sorted hero keys of the KV `heroes` table (`features.HERO_ID`). 0 means unknown.
 - `HI[:, 2]` is the position of `ep_meta` `kvs` in `--kv-sets` (default `A=6987,B=6997`, the directories `builds/6987` and `builds/6997`).
 
 Each table row is normalised as `min(value / scale, clip)`, with `clip = 3`. Three tables feed the model:
@@ -626,7 +626,7 @@ Each table row is normalised as `min(value / scale, clip)`, with `clip = 3`. Thr
 | heroes (23 columns) | (KV set, hero id) | Our hero token gets `hkv(row) + hemb[id]` from HI[0], their hero token from HI[1] |
 | units (15 columns) | (KV set, unit type) | Non-hero tokens get `ukv(row)` |
 
-The unit type (`inputs.unit_type`) is:
+The unit type (`features.unit_type`) is:
 
 - 1: tier-1 tower (X[14] and X[26] x 100 <= the KV set's `tower_t2_min_dmg`, 131).
 - 2: tier-2 or higher tower.
@@ -635,14 +635,14 @@ The unit type (`inputs.unit_type`) is:
 
 The `items` table of the KV sets is not a model input.
 
-The training metrics record each KV set's md5 (`load_inputs.kv_sets`, `inputs.kv_md5`): the md5 of
+The training metrics record each KV set's md5 (`load_inputs.kv_sets`, `features.kv_md5`): the md5 of
 `json.dumps({tables, cast, attr, game}, sort_keys=True)` over the parsed content (the `{abilities, heroes, units,
 items}` tables, the cast points, the item attributes and `game.json` without its source), not over file bytes.
 Set A is `db0daee5e4dbb6c8f0c8c2518cac5e10`, set B `075d4dce0d1b53a00b54586a6e820231`.
 
-### 9.6 Inventory inputs (dotabc.inputs)
+### 9.6 Inventory inputs (dotabc.data.features)
 
-`inputs.build_items` builds the inventory inputs per game. `WholeStream.crop` then cuts them per crop:
+`features.build_items` builds the inventory inputs per game. `WholeStream.crop` then cuts them per crop:
 
 - `II` int16 `[.., 9]`: item id per slot.
 - `ID` float16 `[.., 9, 5]`: slot state.
@@ -685,7 +685,7 @@ All heads read the temporal core's state at each step.
 | cast unit | 16 | `Yu` | As above, with `Yu >= 0`. Conditioned on the label's slot (teacher forcing). |
 | cast cell | 64 | `Yq` | As above, with `Yq >= 0` |
 | items | 9 slots + none | `IY` | Steps with a usable slot. A use of an unusable slot counts as "none". |
-| direction | K = 16 bins | `vec_labels` | **Not wired yet** (`dotabc.model.vec_*`) |
+| direction | K = 16 bins | `vec_labels` | **No head yet** |
 
 All three cast terms are scaled by `--cast-weight` (default 0.1). Every term is divided by the number of valid steps.
 [training.md](training.md) gives the loss and the metrics in detail.
@@ -720,9 +720,11 @@ cell   = dir * 4 + radius
   keys `remb`.
 - `Yu` is a unit slot. Rune spots cannot be cast targets.
 
-## 11. Lookup tables (dotabc/tables)
+## 11. Lookup tables (dota-tables)
 
-`dotabc/tables/SOURCES.md` gives the source of each table and the md5 of each generated file.
+The vocabularies and per-build tables below ship in [dota-tables](https://github.com/lasthitlab/dota-tables) under
+`dotatables/tables/`, whose `SOURCES.md` gives the source of each table and the md5 of each generated file. Only
+`item_embed.json` lives here, in `dotabc/tables/`.
 
 | file | content |
 |---|---|
@@ -734,12 +736,12 @@ cell   = dir * 4 + radius
 | `builds/<build>/abilities.json` | `clip`, `tables.abilities` = `{columns, scale, rows}`: the static ability rows (`name:level`, 32 columns) |
 | `builds/<build>/units.json` | `clip`, `tables.heroes` (23 columns) and `tables.units` (15 columns) |
 | `builds/<build>/items.json` | `attr` (26 normalised attributes per `vocab/items.json` name, names in `attrs`) |
-| `builds/<build>/cast_points.json` | `abilities[name] = {cp, behavior}`: the first cast point (s) and the behaviour flag string, from which `inputs.beh_bits` derives the BEH bits |
+| `builds/<build>/cast_points.json` | `abilities[name] = {cp, behavior}`: the first cast point (s) and the behaviour flag string, from which `features.beh_bits` derives the BEH bits |
 | `builds/<build>/game.json` | the towers' stats and tier split, the melee matching distances, the attack-range bonuses (`tables/SOURCES.md`) |
 
 The vocabularies are frozen and append-only (the data contract, section 8.3). `builds/6987` (set A) and `builds/6997`
-(set B) are generated by `scripts/update_tables.py` from the game's npc KeyValues files at pinned commits of
-GameTracking-Dota2. A KV set (`inputs.load_kv`) is a build's files: the `tables` of `abilities.json`, `units.json` and
+(set B) are generated by dota-tables' `scripts/update_tables.py` from the game's npc KeyValues files at pinned commits of
+GameTracking-Dota2. A KV set (`features.load_kv`) is a build's files: the `tables` of `abilities.json`, `units.json` and
 `items.json`, the item attributes, the cast points and behaviour flags, and `game.json`. Every episode reads its own
 set's values; the export writes the last set's.
 
@@ -749,7 +751,7 @@ selection statistics. It is a statistic of the training data, not a vocabulary.
 
 ## 12. Weight-file extras
 
-`dotabc.train` writes `model.txt` and four companion files:
+`dotabc.training.train` writes `model.txt` and four companion files:
 
 - `model_inputs.txt`: vocab hash, modifier kinds, abilities with their behaviour bits, KV rows of the last KV set, and the
   kept modifiers.

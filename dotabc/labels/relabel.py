@@ -1,7 +1,7 @@
 """Independent BC label cleaning & relabeling on top of a lossless dota-parse Track Store.
 
 Reads a Track Store's observation streams (u, m, a) + lossless orders.parquet + swings.parquet, runs
-dotabc.clean_labels + small_game (lane & world frames) + standing-order encoding (h), and writes ONLY the BC label
+dotabc.labels.clean + small_game (lane & world frames) + standing-order encoding (h), and writes ONLY the BC label
 layer:
 
   - small_lane.npz, small_world.npz   per-game action/cast labels and token counts [G, Tg]
@@ -13,7 +13,7 @@ Observation streams (u, m, a, g) are never modified or re-encoded, so label-clea
 CPU without re-parsing replays.
 
 Usage:
-    python -m dotabc.relabel STORE_DIR [--out LABEL_DIR] [--workers N] [--chunk 8]
+    python -m dotabc.labels.relabel STORE_DIR [--out LABEL_DIR] [--workers N] [--chunk 8]
 """
 from __future__ import annotations
 
@@ -30,10 +30,10 @@ import pyarrow.parquet as pq
 
 from dotabc.labels import clean as clean_labels, convert, traj, whole
 from dotabc.consts import NSPOT, RUNE_ENT
-from dotabc.data.dataset import BLOCK, SMALL, SMALL_BIN_KEYS, model_small, resolve_store_dirs, starts_of
+from dotabc.data.dataset import SMALL, SMALL_BIN_KEYS, model_small, starts_of
 from dotabc.data import pack as pack_
 from dotabc.data.store import StoreView, open_store, resolve_stores
-from dotabc.data.streams import STREAMS, TABLES, THEM_R, open_mmap_array
+from dotabc.data.streams import STREAMS, TABLES, THEM_R
 
 # Exact value columns needed by derive_steps_casts + small_game + whole.world (m and a only need key columns!)
 _NEED_U_COLS = ("kind", "x", "y", "wx", "wy")
@@ -559,7 +559,7 @@ def relabel_many(
 
 
 def main(argv: list[str] | None = None) -> None:
-    ap = argparse.ArgumentParser(prog="dotabc.relabel", description=__doc__)
+    ap = argparse.ArgumentParser(prog="dotabc.labels.relabel", description=__doc__)
     ap.add_argument("store", type=Path, help="input Track Store directory or parent directory of pack stores")
     ap.add_argument("--out", type=Path, default=None, help="output label directory (default: update store in place)")
     ap.add_argument("--workers", type=int, default=1, help="parallel worker processes")

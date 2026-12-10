@@ -1,7 +1,7 @@
 """Ability, modifier, static-KV and inventory inputs (load-time settings of the model's input side), and the item head.
 
 * Ability rows (A [.., NA, FA]): our 6 slots then theirs; columns 0 present, 1 whose (1 theirs), 2-7 slot one-hot, then
-  KA - 8 state columns and the behavior bits BEH_BITS (dotabc.streams.expand builds them). The static KV columns of the
+  KA - 8 state columns and the behavior bits BEH_BITS (dotabc.data.streams.expand builds them). The static KV columns of the
   ability at its level are looked up on the device by the episode's KV set (kv_cols).
 * Modifiers (MI / MR / MS [.., MAXU, KMOD]): per unit token up to KMOD modifier ids (vocab/modifiers.json, 1-based),
   their remaining time (s x 10, < 0 permanent) and stack count; the training subset and the modifier kinds come from a
@@ -22,13 +22,12 @@ Module state: the settings below are process-wide and set at load time, before t
 """
 from __future__ import annotations
 
-import collections
 import hashlib
 import json
 import math
 import os
 from pathlib import Path
-from typing import Any, Iterator
+from typing import Any, Iterator, Sequence
 
 import numpy as np
 

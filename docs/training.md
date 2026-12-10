@@ -7,15 +7,19 @@ This page covers training the behaviour-cloning policy on a conversion directory
 
 | path | |
 |---|---|
-| `dotabc/data.py` | the loader (`WholeStream`), the stored split, the vector-cast direction labels |
-| `dotabc/streams.py` | decoding the stored streams and expanding them into the model's arrays on the device |
-| `dotabc/inputs.py` | ability, modifier, static-KV and inventory inputs; the item-use head's loss |
-| `dotabc/model.py` | `ModelArgs`, the parameters, the forward pass, the loss pieces |
-| `dotabc/kernel.py` | the temporal core's attention kernels (`--attn`) |
+| `dotabc/data/dataset.py` | the loader (`WholeStream`), the stored split, the vector-cast direction labels |
+| `dotabc/data/streams.py`, `expand_cpu.py` | decoding the stored streams and expanding them into the model's arrays (on the device, or the C++ host expander) |
+| `dotabc/data/pack.py`, `store.py`, `framestore.py` | the pack format and the store views ([pack.md](pack.md)) |
+| `dotabc/data/features.py` | ability, modifier, static-KV and inventory inputs; the item-use head's loss |
+| `dotabc/labels/` | the conversion: built directories -> track streams, label cleaning and relabeling |
+| `dotapolicy/policy.py` | `ModelArgs`, the parameters, the forward pass, the loss pieces (shared with RL and inference) |
+| `dotapolicy/attention.py` | the temporal core's attention kernels (`--attn`) |
+| `dotapolicy/dist.py`, `kv_cache.py` | the action distribution; the KV cache for step-by-step inference |
+| `dotabc/models/aux.py` | the training-only auxiliary heads |
 | `dotabc/training/train.py` | `TrainArgs` and the training loop |
 | `dotabc/training/export.py` | the weight files: text, bf16 binary, item head, `write_model` |
 | `dotabc/common.py` | `print0` and the dataclass / argparse / JSON config plumbing |
-| `dotabc/consts.py`, `vocab.py`, `tables/` | the layout constants, the id vocabularies and their hash, item embeddings |
+| `dotabc/consts.py`, `vocab.py`, `tables/` | the layout constants, the id vocabularies and their hash, item embeddings (the vocabularies and per-build tables come from [dota-tables](https://github.com/lasthitlab/dota-tables)) |
 | `scripts/train.py`, `export.py` | the entry points |
 | `configs/` | the recipes (`w64.json`, `w384.json`) and the modifier subset |
 
@@ -35,7 +39,7 @@ uv run python scripts/train.py --config configs/w64.json --data DIR[,DIR..] --st
 * `--data` takes one or more merged conversion directories (comma-joined). Each one must carry this package's vocab hash
   (`meta.json` input.vocab); the loader refuses any other.
 * `--config configs/w64.json` reads the recipe from a JSON object of field values (the flag names with underscores,
-  e.g. `"tattn_heads": 4`). Flags given on the command line override it. `python -m dotabc.train` takes the same arguments.
+  e.g. `"tattn_heads": 4`). Flags given on the command line override it. `python -m dotabc.training.train` takes the same arguments.
 * `configs/w384.json` is the same recipe at width 384. The interface is the same and so are the output files.
 * `DOTABC_RAM=1` reads the streams into RAM. By default they are memory-mapped.
 
@@ -57,7 +61,7 @@ The test chain runs on CPU in about a minute: `JAX_PLATFORMS=cpu uv run python -
 | `--val-fold`, `--val-max` | 1, 2048 | the validation crops (stored split, below) |
 | `--cast-weight` | 0.1 | the cast heads' weight in the loss |
 | `--hist`, `--frame` | 0, lane | 300-step loss windows with no extra context; the lane frame |
-| `--kv-sets` | `A=6987,B=6997` | the static KV set of each game build (`dotabc/tables/builds/<build>`, or a directory of the same files); an episode names its set in `meta.json` ep_meta `kvs`; the last set goes into the export |
+| `--kv-sets` | `A=6987,B=6997` | the static KV set of each game build (`dotatables/tables/builds/<build>` of dota-tables, or a directory of the same files); an episode names its set in `meta.json` ep_meta `kvs`; the last set goes into the export |
 | `--mod-vocab` | `configs/modifier_inputs.json` | the modifier subset fed to the model (3 always-on modifiers dropped) |
 
 These are fixed and have no flag: bf16 token stack, compact token layout. Whether the enemy sees our hero is not an input
@@ -99,7 +103,7 @@ the item terms, and the test metrics by POV hero.
 
 ### Attention kernels
 
-The core's attention has two kernels (`dotabc/kernel.py`) with the same mask: a query at step i attends to the present steps j with
+The core's attention has two kernels (`dotapolicy/attention.py`) with the same mask: a query at step i attends to the present steps j with
 i - band < j <= i, and always to itself. `--attn auto` picks `cudnn` when JAX runs on a GPU and `einsum` otherwise;
 `--attn einsum` forces the einsum kernel on a GPU, and `--attn cudnn` asks for cuDNN.
 
@@ -172,9 +176,8 @@ quality.
 ### Not included
 
 * **Auxiliary objectives**: no auxiliary prediction loss on the core state (such as the opponent's health change).
-* **Direction (vector-cast) head**. `dotabc.data.direction_labels` bins the labels, `dotabc.model.vec_*` has the
-  head and the loss, and `WholeStream.vec_labels(16)` loads the labels, but the head is not wired into the model or
-  the loss.
+* **Direction (vector-cast) head**. `dotabc.data.dataset.direction_labels` bins the labels and
+  `WholeStream.vec_labels(16)` loads them, but the model has no direction head and the loss has no term for it.
 * `attacks.parquet` (who attacked whom) is loaded by `WholeStream.attacks()`. The shipped loss does not use it.
 
 ## Outputs
@@ -187,7 +190,7 @@ quality.
 | `model_inputs.txt` | `inputs 1`, `vocab <hash>`, the modifier kinds, the abilities (id, name, behavior bits), the KV rows of the export set, the kept modifiers (id, name, kind) |
 | `model_items.txt` | the item head: header `bot_net_items 1 32 F W 5 3 9`, item names, effect modifiers, usable / mana cost / needs-charge per item, the static item rows, the head's tensors |
 | `model_items.npz` | the item head's parameters (the source of `model_items.txt`) |
-| `model_game.json` | version 1: the export KV set's game values a runtime needs and a replay does not network: `towers` (per tier hp, dmg, spa, apt, proj, rng, armor), `tower_t2`, `backdoor` (radius, activation_time), `clock` (wave, power, bounty periods), `creeps` (melee / ranged / siege apt, proj, armor x 10), `heroes` (per hero [apt ms, proj]), plus `kv_set` and `kv_md5`. `python -m dotabc.export game BUILD OUT.json` writes it for an older model |
+| `model_game.json` | version 1: the export KV set's game values a runtime needs and a replay does not network: `towers` (per tier hp, dmg, spa, apt, proj, rng, armor), `tower_t2`, `backdoor` (radius, activation_time), `clock` (wave, power, bounty periods), `creeps` (melee / ranged / siege apt, proj, armor x 10), `heroes` (per hero [apt ms, proj]), plus `kv_set` and `kv_md5`. `python -m dotabc.training.export game BUILD OUT.json` writes it for an older model |
 
 The tensors in `model.txt`, in order:
 
@@ -206,14 +209,14 @@ The tensors in `model.txt`, in order:
 | `type_logprior` [6] | log of the training labels' type frequencies, floored at 0.1 |
 | `trope` [1], `trms` [1] | rotary base 10000; RMSNorm in the core |
 | `layout` [5] | layout version 5, world frame (0 lane), history steps (0), band 256 (equal to the `tattn` band), bounty period 240 |
-| `crop` [1] | a training crop's loss steps (`dotabc.data.LOSS`, 300): a runtime resets the core context the way training crops it |
+| `crop` [1] | a training crop's loss steps (`dotabc.data.dataset.LOSS`, 300): a runtime resets the core context the way training crops it |
 | `tower_t2` [1] | the export KV set's tower tier split (`game.json` `tower_t2_min_dmg`): a tower above this base damage is tier 2+ |
 | `chg.{w,b}` | the act gate |
 | `inv1.{w,b}`, `inv2.{w,b}` | the inventory slots' encoder into the global token |
 
 `type.b` already includes the type mask, which is all zeros under the recipe.
 
-`dotabc.export.load(path)` reads `model.txt` back into a parameter tree plus the remaining extras.
+`dotabc.training.export.load(path)` reads `model.txt` back into a parameter tree plus the remaining extras.
 
 ### bf16 binary
 

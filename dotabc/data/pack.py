@@ -400,9 +400,6 @@ class PackStore:
         off, raw = self._frames[name]
         return self._stored(name), off, raw, self.dict_bytes(name)
 
-    def prefetch_paths(self, bin_names: Sequence[str]) -> list[Path]:
-        return []
-
 
 def open_packs(d: str | Path, kind: str) -> list[PackStore]:
     """The packs of directory d of a kind ("raw": NNNN.tar, "labels": NNNN.labels.tar), in name order."""

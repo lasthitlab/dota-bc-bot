@@ -2,7 +2,7 @@
 
     python scripts/train.py --config configs/w64.json --data DIR --steps 20000 --out out/model.txt --metrics out/m.json
 
-(`python -m dotabc.train` takes the same arguments.) The split is the stored one (episodes.json split / fold:
+(`python -m dotabc.training.train` takes the same arguments.) The split is the stored one (episodes.json split / fold:
 dotabc.data.stored_split). Training runs `steps` AdamW updates (linear warmup, cosine decay) on batches of `batch`
 crops, evaluates the validation crops every `eval_every` updates and keeps the best; at the end it reports the test
 crops (overall and by POV hero) and writes, beside --out: model.txt (the policy), model_inputs.txt (vocab hash,
@@ -67,7 +67,7 @@ class TrainArgs:
         seed: the parameter init and shuffle seed.
         val_fold: the validation crops: split train, this fold.
         val_max: at most this many validation crops (whole matches).
-        kv_sets: NAME=BUILD,..: the static KV set of each game build (dotabc/tables/builds/BUILD, or a directory of
+        kv_sets: NAME=BUILD,..: the static KV set of each game build (dota-tables' dotatables/tables/builds/BUILD, or a directory of
             the same files; an episode's set: meta.json ep_meta kvs); the last is the export's.
         mod_vocab: the modifier subset.
         cast_weight: the cast heads' weight in the loss.
@@ -160,7 +160,7 @@ def parse_args(argv: Sequence[str] | None = None) -> TrainArgs:
     Returns:
         The arguments; data and steps are required.
     """
-    return parse_config(TrainArgs, argv, "dotabc.train", __doc__, CHOICES, required=("data", "steps"))
+    return parse_config(TrainArgs, argv, "dotabc.training.train", __doc__, CHOICES, required=("data", "steps"))
 
 
 # ------------------------------------------------------------------------------------------------------------- data
@@ -689,7 +689,6 @@ class Feed:
             (perm [batches, batch] row ids into the chunk, the chunk's device arrays, its Cap).
         """
         import jax
-        import jax.numpy as jnp
         ch = self.chunk_crops
         slices = [order[i:i + ch] for i in range(0, len(order), ch)]
 
@@ -1544,7 +1543,7 @@ def make_evaluator(a: TrainArgs, d: Data, graphdef: Any, feed: Feed, caps: Capac
 # ----------------------------------------------------------------------------------------------------------- export
 
 def export(a: TrainArgs, d: Data, best_p: Any, yt_train: np.ndarray) -> None:
-    """Write model.txt and its companions beside a.out (dotabc.export.write_model).
+    """Write model.txt and its companions beside a.out (dotabc.training.export.write_model).
 
     Args:
         a: the resolved arguments.

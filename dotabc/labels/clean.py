@@ -1,7 +1,7 @@
 """Training-side label cleaning, 0.1 s order deduplication, and modifier instance aggregation.
 
 dota-parse writes lossless per-episode tables (orders.parquet, swings.parquet, mods_inst.parquet). This module turns
-them into the per-step training tables (steps, casts, mods) that dotabc.convert encodes into track streams:
+them into the per-step training tables (steps, casts, mods) that dotabc.labels.convert encodes into track streams:
 
   1. windup_repeat filter: drop cast clicks whose ability was already in wind-up (orders.windup == 1);
   2. attack_repeats: drop repeated attack clicks on the same target within 0.5 s;

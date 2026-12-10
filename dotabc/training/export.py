@@ -11,11 +11,11 @@ little-endian; float32 -> bf16 by round-to-nearest-even, a NaN quieted), or for 
 float64 values (kept exact). About 6x smaller than the text file.
 
 model_items.txt: the item head (export_items); model_inputs.txt: the vocab hash, abilities, KV rows and modifiers
-(dotabc.inputs.export_names); model_game.json: the export KV set's game values an inference runtime needs and a replay
+(dotabc.data.features.export_names); model_game.json: the export KV set's game values an inference runtime needs and a replay
 does not network (game_values). write_model() writes all of them after training.
 
-    python scripts/export.py IN.txt OUT.bin       # (or python -m dotabc.export IN.txt OUT.bin)
-    python -m dotabc.export game BUILD OUT.json   # game_values of a KV set alone (a model exported without one)
+    python scripts/export.py IN.txt OUT.bin       # (or python -m dotabc.training.export IN.txt OUT.bin)
+    python -m dotabc.training.export game BUILD OUT.json   # game_values of a KV set alone (a model exported without one)
 """
 from __future__ import annotations
 

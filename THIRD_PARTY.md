@@ -16,13 +16,10 @@ licenses):
 
 ## Game data
 
-The tables in `dotabc/tables/` hold derived numbers only: names of heroes, abilities, items and modifiers
-(`vocab/`), and per-build cast points, behaviour flags and static values (ranges, cooldowns, mana costs, damage, ...)
-scaled into model inputs (`builds/`), plus a small PCA of a text embedding of the item descriptions (`item_embed.json`,
-numbers only). `scripts/update_tables.py` derives `builds/` from the game's npc KeyValues files as published by
-[GameTracking-Dota2](https://github.com/SteamTracking/GameTracking-Dota2) at pinned commits; those files are fetched
-into a local cache and are not included in this repository. `dotabc/tables/SOURCES.md` lists the sources. No game
-files, game text or art are included.
+`dotabc/tables/` holds one file, `item_embed.json`: a small PCA of a text embedding of the item descriptions (numbers
+only). The vocabularies and per-build game tables come from [dota-tables](https://github.com/lasthitlab/dota-tables),
+a dependency, whose `THIRD_PARTY.md` and `SOURCES.md` describe their sources. No game files, game text or art are
+included.
 
 ## Trademarks
 

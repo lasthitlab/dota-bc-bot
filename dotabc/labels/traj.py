@@ -29,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-# the stored layout is the reader's (dotabc.streams): HCOLS la_t 0 no standing order, else 1 + its type, cell its move
+# the stored layout is the reader's (dotabc.data.streams): HCOLS la_t 0 no standing order, else 1 + its type, cell its move
 # cell, age the steps since it changed; STREAMS track keys, runs per track, run starts, run lengths, base and mode per
 # (track, column), events, int8 deltas; CNT a table's per-episode counts in this order
 from dotabc.data.streams import ACOLS, CNT, GCOLS, HCOLS, MCOLS, NA, NSLOT, STREAMS, UCOLS  # noqa: F401 (re-exported)

@@ -1,4 +1,4 @@
-"""Convert a text weight file (model.txt) to its bf16 binary form (see dotabc.export).
+"""Convert a text weight file (model.txt) to its bf16 binary form (see dotabc.training.export).
 
     python scripts/export.py out/model.txt out/model.bin
 """

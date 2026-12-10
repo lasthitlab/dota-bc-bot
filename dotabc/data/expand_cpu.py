@@ -11,7 +11,7 @@ import tempfile
 import threading
 import warnings
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 import numpy as np
 
@@ -90,7 +90,7 @@ def _cpu_fingerprint() -> str:
 
 def _warn_fallback(reason: str) -> None:
     msg = (
-        f"[dotabc.expand_cpu] WARNING: C++ host expander unavailable ({reason}); "
+        f"[dotabc.data.expand_cpu] WARNING: C++ host expander unavailable ({reason}); "
         "falling back to XLA CPU expand_host (~33x slower on TPU). Install g++/clang++ to enable fast path."
     )
     warnings.warn(msg, RuntimeWarning, stacklevel=3)

@@ -3,7 +3,7 @@
 A conversion holds whole games (one episode = one game seen from one side, `pov`), stored as blocks of BLOCK steps
 (0.1 s each). Training reads crops: a game's steps are cut on the grid d + LOSS j (d = the game's `grid`, written in
 episodes.json; offset() for data without it), each crop has LOSS steps that carry the loss and the `hist` steps before
-them as context. The crop's arrays are decoded and expanded on the device (dotabc.streams) from the blocks that cover
+them as context. The crop's arrays are decoded and expanded on the device (dotabc.data.streams) from the blocks that cover
 it.
 
     ws = WholeStream(DIR, world=False, hist=0)          # lane frame, isolated 300-step crops
@@ -14,7 +14,6 @@ it.
 from __future__ import annotations
 
 import hashlib
-import json
 import math
 import os
 import time
@@ -25,7 +24,7 @@ import numpy as np
 
 from dotabc.data import features as inputs
 from dotabc.data import streams
-from dotabc.data.store import StoreView, open_store, resolve_stores
+from dotabc.data.store import open_store, resolve_stores
 from dotabc import vocab
 from dotabc.common import print0
 from dotabc.consts import MAXU, NDIR, NSPOT, hero_key
@@ -918,7 +917,7 @@ class WholeStream:
 # sent just before it; Void Spirit's Aether Remnant is the only vector cast of the five heroes). The label is the angle
 # start -> second point in K bins (bin 0 along +x, counter-clockwise, centred as the cast cell head's directions: K =
 # NDIR puts the bins on the cell head's 16 directions). Only the direction: the remnant's length is fixed by the
-# ability. The head is dotabc.model.vec_* (not wired into forward or the loss).
+# ability. The model has no direction head yet.
 
 VEC_K = NDIR             # 22.5 deg bins
 VEC_MIN_LEN = 16.0       # a second point closer than this to the start: no direction (no label)

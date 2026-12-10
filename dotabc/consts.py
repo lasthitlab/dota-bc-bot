@@ -3,9 +3,9 @@
 Two layouts exist:
 
 * the stored conversion's (what `small_*.npz` and the streams were written with, dotaparse's): its unit rows hold the
-  conversion's columns (`dotabc.streams.TABLES`), the two power-rune spots as unit rows (MAXU_STORED slots);
+  conversion's columns (`dotabc.data.streams.TABLES`), the two power-rune spots as unit rows (MAXU_STORED slots);
 * the model's (MAXU, NF, NG below): the rune spots are global state (G_RUNE ..), not unit rows. The expansion
-  (`dotabc.streams.expand`) converts the first into the second on the device.
+  (`dotabc.data.streams.expand`) converts the first into the second on the device.
 
 Index names follow docs/spec.md.
 """

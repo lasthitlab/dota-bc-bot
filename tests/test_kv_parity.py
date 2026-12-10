@@ -128,7 +128,6 @@ class KVCacheParityTest(unittest.TestCase):
 
     def test_hero_r16_both_zero_init_and_kv_parity(self):
         import jax
-        import jax.numpy as jnp
         from dotapolicy import MidLanePolicy, ModelArgs
         from tests.test_policy_standalone import make_synthetic_batch, make_synthetic_tables
 

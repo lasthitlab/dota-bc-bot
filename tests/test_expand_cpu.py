@@ -63,7 +63,6 @@ class ExpandCppEquivalenceTest(unittest.TestCase):
 
     def test_host_bitpack_matches_device_bitpack(self) -> None:
         """Host C++ bitpack (uint32[15] + mf_sum bf16[3]) must match device bitpack computed from (MI, MR, MS, M)."""
-        import jax
         import jax.numpy as jnp
         from dotabc.data import features as inputs
         from dotabc.data.dataset import WholeStream

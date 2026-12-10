@@ -13,12 +13,11 @@ from dataclasses import dataclass
 from types import ModuleType
 from typing import Any, Callable, NamedTuple
 
-import numpy as np
 from flax import nnx
 
 from dotapolicy import attention as kernel
 from dotapolicy.consts import NCELL, NDIR, NF, NG, NTYPE, RADII
-from dotapolicy.kv_cache import KVCache, init_cache, reset_cache
+from dotapolicy.kv_cache import KVCache, init_cache
 from dotapolicy.tables import FeatureTables, can_issue, their_seen
 
 Array = Any   # numpy.ndarray or jax.Array
@@ -1312,7 +1311,6 @@ class MidLanePolicy(nnx.Module):
           - `inv`: `(Fi [B, 9, F_inv], occ [B, 9])` or `None`
           - `abmod`: `(MI [B, U, K], MR [B, U, K], MS [B, U, K], A [B, NA, KA], AI [B, NA], AM [B, NA], ..., HI [B, 3])`
         """
-        import jax.numpy as jnp
 
         X_seq = X[:, None]
         G_seq = G[:, None]

@@ -91,7 +91,6 @@ class AuxHeads(nnx.Module):
 
     def __init__(self, width: int, tasks: dict[str, float], key: Array, linear: bool = False):
         import jax
-        import jax.numpy as jnp
 
         self.width = width
         self.tasks = dict(tasks)

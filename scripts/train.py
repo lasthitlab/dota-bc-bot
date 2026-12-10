@@ -1,4 +1,4 @@
-"""Train the BC policy and export it (see dotabc.train).
+"""Train the BC policy and export it (see dotabc.training.train).
 
     python scripts/train.py --config configs/w64.json --data DIR --steps 20000 --out out/model.txt --metrics out/m.json
 
