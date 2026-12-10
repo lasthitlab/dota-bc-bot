@@ -41,8 +41,9 @@ file compact enough to run inside the game's own Lua bot runtime.
 
 ## 2. Dataset
 
-MidDuel is hosted on Hugging Face at [lasthitlab/MidDuel](https://huggingface.co/datasets/lasthitlab/MidDuel): 287 observation packs (`pack_raw/`, 66.5 GiB)
-and 287 label packs (`pack_labels/`, 6.0 GiB), zstd-compressed tar files that the loader reads directly.
+MidDuel is 287 observation packs (66.5 GiB) and 287 label packs (6.0 GiB), zstd-compressed tar files that the loader
+reads directly. [lasthitlab/MidDuel](https://huggingface.co/datasets/lasthitlab/MidDuel) on Hugging Face hosts the
+first 38 of each (`pack_raw/000000.tar` to `000037.tar`, 9.3 GiB, and their `pack_labels/`).
 
 ```bash
 hf download lasthitlab/MidDuel --repo-type dataset --local-dir data/MidDuel --include "pack_raw/00000*" "pack_labels/00000*"
