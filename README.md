@@ -6,9 +6,9 @@
 
 <a href="LICENSE"><img alt="Code License" src="https://img.shields.io/badge/Code_License-MIT-f5de53"/></a>
 <img alt="Data License" src="https://img.shields.io/badge/Data_License-CC_BY--NC_4.0-f5de53"/>
-<img alt="Game Version" src="https://img.shields.io/badge/Dota_2-7.42-c23c2a"/>
+<img alt="Game Version" src="https://img.shields.io/badge/Dota_2-7.42_%7C_7.42a-c23c2a"/>
 
-**Technical Report (coming soon)** | **Dataset (coming soon)**
+**Technical Report (coming soon)** | **[Dataset (Hugging Face)](https://huggingface.co/datasets/lasthitlab/MidDuel)**
 
 </div>
 
@@ -32,8 +32,8 @@ the game's bot API exposes, under the team's own fog of war) with the order the 
 small transformer over unit, ability, item and modifier tokens with a causal temporal core, and it exports to a weight
 file compact enough to run inside the game's own Lua bot runtime.
 
-- **Five heroes, patch 7.42**: Earthshaker, Sand King, Invoker, Queen of Pain and Void Spirit, from both mid players'
-  points of view.
+- **MidDuel, all 127 heroes, patches 7.42 and 7.42a**: 272,112 episodes from 136,056 public high-MMR ranked matches,
+  the first six minutes of the mid lane from both mid players' points of view.
 - **Bot-observable inputs only**: hidden information (enemy cooldowns, creep and tower attack targets) is never an
   input; the model infers it from history.
 - **End to end**: the loader reads the released conversions, `scripts/train.py` trains the policy, and
@@ -41,11 +41,18 @@ file compact enough to run inside the game's own Lua bot runtime.
 
 ## 2. Dataset
 
+MidDuel is hosted on Hugging Face at [lasthitlab/MidDuel](https://huggingface.co/datasets/lasthitlab/MidDuel): 287 observation packs (`pack_raw/`, 66.5 GiB)
+and 287 label packs (`pack_labels/`, 6.0 GiB), zstd-compressed tar files that the loader reads directly.
+
+```bash
+hf download lasthitlab/MidDuel --repo-type dataset --local-dir data/MidDuel --include "pack_raw/00000*" "pack_labels/00000*"
+```
+
 The data is released as merged conversion directories: binary track streams (units, modifiers, abilities, standing
 orders, globals), per-step label arrays and Parquet sidecars (items, kills, attacks, vector-cast targets).
 [docs/spec.md](docs/spec.md) specifies every file, column and label.
 
-- Match ids are replaced by opaque ids (`m000001`, ...). The data contains no account ids or player names.
+- Each episode keeps the public match id of its replay; the data contains no account ids or player names.
 - The train / validation / test split is stored with the data, so results are reproducible across releases.
 - Every column, including the rune-sight records, is computed by the replay parser (dota-parse, released separately).
 
@@ -175,6 +182,13 @@ contains derived features only, no replay files or game assets.
 ## 6. Citation
 
 ```bibtex
+@misc{lasthitlab2026midduel,
+      title={MidDuel: A Dataset of Dota 2 Mid-Lane Play for Behaviour Cloning},
+      author={lasthitlab},
+      year={2026},
+      publisher={Hugging Face},
+      howpublished={\url{https://huggingface.co/datasets/lasthitlab/MidDuel}},
+}
 @misc{lasthitlab2026dotabc,
       title={dota-bc-bot: Behaviour Cloning for the Dota 2 Mid Lane},
       author={lasthitlab},
