@@ -1,0 +1,6 @@
+.DS_Store
+*.swp
+/site/
+__pycache__/
+research_notes/
+reports/

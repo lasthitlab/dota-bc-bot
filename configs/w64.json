@@ -1,0 +1,15 @@
+{
+  "width": 64,
+  "layers": 2,
+  "latents": 2,
+  "tattn": 6,
+  "tattn_heads": 4,
+  "band": 256,
+  "batch": 64,
+  "stream_chunk": 4,
+  "cast_weight": 0.1,
+  "val_fold": 1,
+  "val_max": 2048,
+  "hist": 0,
+  "frame": "lane"
+}

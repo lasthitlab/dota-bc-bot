@@ -1,0 +1,3708 @@
+{
+ "source": "The modifiers the model reads: the names of dotabc/tables/vocab/modifiers.json (ids index it) added in 0-360 s of the games with one of the five heroes (Earthshaker, Sand King, Invoker, Queen of Pain, Void Spirit) as a mid player, on that hero, the other mid hero (any hero, e.g. Shadow Fiend), the lane creeps near mid or the mid towers, in at least `floor` of that hero's games (`games`: the games per hero, `share`: the largest share). A statistic of the training data, not a vocabulary.",
+ "floor": 0.005,
+ "until": 360.0,
+ "games": {
+  "Invoker": 256,
+  "SandKing": 87,
+  "Earthshaker": 186,
+  "Void_Spirit": 107,
+  "QueenOfPain": 122
+ },
+ "ids": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  10,
+  12,
+  13,
+  14,
+  16,
+  17,
+  18,
+  20,
+  21,
+  22,
+  23,
+  24,
+  25,
+  26,
+  28,
+  33,
+  34,
+  35,
+  36,
+  37,
+  38,
+  39,
+  40,
+  41,
+  42,
+  43,
+  44,
+  45,
+  46,
+  47,
+  49,
+  50,
+  51,
+  52,
+  53,
+  54,
+  55,
+  56,
+  59,
+  60,
+  61,
+  62,
+  63,
+  64,
+  65,
+  68,
+  69,
+  70,
+  71,
+  72,
+  73,
+  74,
+  75,
+  76,
+  78,
+  82,
+  83,
+  85,
+  86,
+  88,
+  89,
+  90,
+  91,
+  92,
+  93,
+  94,
+  95,
+  96,
+  97,
+  98,
+  99,
+  100,
+  101,
+  102,
+  104,
+  105,
+  106,
+  108,
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  117,
+  118,
+  119,
+  121,
+  122,
+  123,
+  125,
+  126,
+  129,
+  131,
+  132,
+  133,
+  134,
+  135,
+  136,
+  137,
+  138,
+  139,
+  140,
+  141,
+  142,
+  143,
+  144,
+  145,
+  146,
+  148,
+  150,
+  151,
+  152,
+  153,
+  154,
+  155,
+  156,
+  157,
+  158,
+  159,
+  160,
+  161,
+  163,
+  164,
+  165,
+  166,
+  172,
+  173,
+  174,
+  177,
+  178,
+  179,
+  180,
+  181,
+  186,
+  187,
+  189,
+  190,
+  191,
+  193,
+  198,
+  201,
+  202,
+  203,
+  204,
+  205,
+  209,
+  210,
+  211,
+  212,
+  213,
+  214,
+  215,
+  216,
+  217,
+  218,
+  219,
+  220,
+  221,
+  222,
+  223,
+  224,
+  227,
+  228,
+  229,
+  231,
+  233,
+  234,
+  237,
+  238,
+  240,
+  242,
+  243,
+  244,
+  245,
+  246,
+  247,
+  248,
+  249,
+  250,
+  256,
+  257,
+  258,
+  259,
+  260,
+  261,
+  265,
+  266,
+  267,
+  268,
+  270,
+  271,
+  272,
+  273,
+  274,
+  275,
+  276,
+  277,
+  279,
+  281,
+  282,
+  283,
+  284,
+  285,
+  286,
+  287,
+  288,
+  289,
+  290,
+  291,
+  292,
+  293,
+  297,
+  298,
+  299,
+  302,
+  304,
+  306,
+  307,
+  308,
+  309,
+  310,
+  311,
+  312,
+  313,
+  315,
+  316,
+  317,
+  319,
+  320,
+  321,
+  322,
+  323,
+  324,
+  325,
+  326,
+  327,
+  328,
+  329,
+  330,
+  331,
+  332,
+  339,
+  340,
+  342,
+  343,
+  344,
+  345,
+  346,
+  347,
+  349,
+  350,
+  351,
+  352,
+  361,
+  362,
+  363,
+  364,
+  365,
+  366,
+  367,
+  369,
+  370,
+  371,
+  373,
+  374,
+  375,
+  376,
+  378,
+  379,
+  380,
+  381,
+  382,
+  383,
+  384,
+  385,
+  386,
+  387,
+  388,
+  391,
+  392,
+  393,
+  394,
+  395,
+  396,
+  397,
+  399,
+  400,
+  401,
+  402,
+  403,
+  404,
+  406,
+  407,
+  408,
+  409,
+  410,
+  411,
+  412,
+  415,
+  417,
+  418,
+  419,
+  420,
+  423,
+  424,
+  425,
+  426,
+  429,
+  430,
+  431,
+  432,
+  434,
+  435,
+  436,
+  437,
+  438,
+  439,
+  440,
+  441,
+  442,
+  443,
+  444,
+  446,
+  447,
+  450,
+  452,
+  453,
+  454,
+  455,
+  456,
+  458,
+  459,
+  460,
+  462,
+  464,
+  466,
+  467,
+  468,
+  469,
+  470,
+  471,
+  472,
+  473,
+  474,
+  475,
+  476,
+  477,
+  478,
+  479,
+  480,
+  481,
+  482,
+  483,
+  484,
+  485,
+  486,
+  489,
+  490,
+  491,
+  492,
+  493,
+  494,
+  495,
+  496,
+  497,
+  498,
+  502,
+  503,
+  504,
+  505,
+  506,
+  507,
+  508,
+  510,
+  511,
+  512,
+  513,
+  514,
+  515,
+  516,
+  517,
+  519,
+  520,
+  521,
+  522,
+  523,
+  524,
+  525,
+  526,
+  527,
+  530,
+  531,
+  532,
+  533,
+  534,
+  535,
+  536,
+  537,
+  538,
+  539,
+  540,
+  542,
+  543,
+  545,
+  546,
+  547,
+  548,
+  549,
+  557,
+  561,
+  562,
+  563,
+  564,
+  565,
+  566,
+  568,
+  571,
+  579,
+  580,
+  582,
+  584,
+  591,
+  594,
+  598,
+  599,
+  600,
+  601,
+  602,
+  603,
+  604,
+  605,
+  606,
+  607,
+  608,
+  609,
+  610,
+  611,
+  612,
+  613,
+  614,
+  619,
+  620,
+  621,
+  622,
+  623,
+  624,
+  625,
+  626,
+  627,
+  628,
+  629,
+  631,
+  632,
+  633,
+  634,
+  635,
+  636
+ ],
+ "names": [
+  "modifier_abaddon_aphotic_shield",
+  "modifier_abaddon_borrowed_time",
+  "modifier_abaddon_frostmourne_buff",
+  "modifier_abaddon_frostmourne_debuff_bonus",
+  "modifier_abaddon_mist_coil_effect",
+  "modifier_alchemist_acid_spray",
+  "modifier_alchemist_corrosive_weaponry_debuff",
+  "modifier_alchemist_goblins_greed",
+  "modifier_alchemist_unstable_concoction",
+  "modifier_ancient_apparition_bone_chill_debuff",
+  "modifier_ancient_rock_golem_weakening",
+  "modifier_ancientapparition_coldfeet_freeze",
+  "modifier_antimage_persectur_slow",
+  "modifier_arc_warden_flux",
+  "modifier_arc_warden_magnetic_field_attack_speed",
+  "modifier_arc_warden_magnetic_field_evasion",
+  "modifier_arc_warden_spark_wraith_purge",
+  "modifier_armor_per_barracks",
+  "modifier_axe_battle_hunger",
+  "modifier_axe_berserkers_call",
+  "modifier_bane_enfeeble_effect",
+  "modifier_bane_ichor_of_nyctasha_debuff",
+  "modifier_bane_nightmare",
+  "modifier_bane_nightmare_invulnerable",
+  "modifier_bashed",
+  "modifier_batrider_displacement_buff",
+  "modifier_batrider_firefly",
+  "modifier_batrider_flaming_lasso",
+  "modifier_batrider_flaming_lasso_self",
+  "modifier_batrider_sticky_napalm",
+  "modifier_beastmaster_axe_stack_counter",
+  "modifier_beastmaster_boar_poison_effect",
+  "modifier_beastmaster_inner_beast",
+  "modifier_beastmaster_primal_roar_slow",
+  "modifier_beastmaster_primal_roar_speed",
+  "modifier_black_drake_magic_amplification",
+  "modifier_blight_stone_buff",
+  "modifier_bloodseeker_bloodrage",
+  "modifier_bloodseeker_rupture",
+  "modifier_bloodseeker_thirst_speed",
+  "modifier_bloodseeker_thirst_vision",
+  "modifier_bottle_regeneration",
+  "modifier_bounty_hunter_big_game_hunter_tracks",
+  "modifier_bounty_hunter_wind_walk_slow",
+  "modifier_break",
+  "modifier_brewmaster_cinder_brew",
+  "modifier_brewmaster_drunken_brawler_brewed_up",
+  "modifier_brewmaster_drunken_brawler_brewed_up_hangover",
+  "modifier_brewmaster_liquid_courage_passive",
+  "modifier_brewmaster_thunder_clap",
+  "modifier_broodmother_incapacitating_bite_orb",
+  "modifier_broodmother_insatiable_hunger",
+  "modifier_broodmother_insatiable_hunger_aura",
+  "modifier_broodmother_poison_sting_debuff",
+  "modifier_broodmother_spawn_spiderite_debuff",
+  "modifier_broodmother_spawn_spiderlings",
+  "modifier_broodmother_spawn_spiderlings_slow",
+  "modifier_broodmother_spiders_milk_heal",
+  "modifier_broodmother_spin_web",
+  "modifier_centaur_khan_endurance_aura_bonus",
+  "modifier_chaos_knight_reality_rift_debuff",
+  "modifier_chen_divine_favor",
+  "modifier_chen_penitence",
+  "modifier_chen_penitence_attack_speed_buff",
+  "modifier_chilling_touch_super_slow",
+  "modifier_clarity_potion",
+  "modifier_clinkz_death_pact",
+  "modifier_clinkz_infernal_shred_armor_piercing",
+  "modifier_clinkz_strafe",
+  "modifier_clinkz_wind_walk",
+  "modifier_cold_feet",
+  "modifier_creep_bonus_xp",
+  "modifier_crystal_maiden_brilliance_aura_effect",
+  "modifier_crystal_maiden_crystal_nova",
+  "modifier_crystal_maiden_crystal_nova_barrier",
+  "modifier_crystal_maiden_frostbite",
+  "modifier_dark_seer_ion_shell",
+  "modifier_dark_seer_surge",
+  "modifier_dark_seer_vacuum",
+  "modifier_dark_troll_warlord_ensnare",
+  "modifier_dark_willow_bramble_maze",
+  "modifier_dark_willow_cursed_crown",
+  "modifier_dawnbreaker_converge",
+  "modifier_dawnbreaker_fire_wreath_attack_bonus",
+  "modifier_dawnbreaker_fire_wreath_caster",
+  "modifier_dawnbreaker_fire_wreath_slow",
+  "modifier_dawnbreaker_fire_wreath_smash_stun",
+  "modifier_dawnbreaker_luminosity_attack_buff",
+  "modifier_dawnbreaker_solar_guardian_disable",
+  "modifier_dazzle_innate_weave_armor_counter",
+  "modifier_dazzle_poison_touch",
+  "modifier_dazzle_shallow_grave",
+  "modifier_death_prophet_exorcism",
+  "modifier_death_prophet_spirit_siphon",
+  "modifier_death_prophet_spirit_siphon_slow",
+  "modifier_disruptor_thunder_strike",
+  "modifier_doom_bringer_infernal_blade_burn",
+  "modifier_doom_bringer_lvl_pain_debuff",
+  "modifier_dragon_knight_corrosive_breath_dot",
+  "modifier_dragon_knight_dragon_form",
+  "modifier_dragon_knight_frost_breath_slow",
+  "modifier_dragonknight_breathefire_reduction",
+  "modifier_drow_ranger_frost_arrows_slow",
+  "modifier_drow_ranger_marksmanship_aura_bonus",
+  "modifier_drow_ranger_multishot",
+  "modifier_drow_ranger_wave_of_silence_buff",
+  "modifier_drowranger_wave_of_silence",
+  "modifier_earth_spirit_boulder_smash",
+  "modifier_earth_spirit_boulder_smash_debuff",
+  "modifier_earth_spirit_geomagnetic_grip_debuff",
+  "modifier_earth_spirit_magnetize",
+  "modifier_earthshaker_enchant_totem",
+  "modifier_earthshaker_fissure_stun",
+  "modifier_eimermole_miners",
+  "modifier_eimermole_miners_slam_slow",
+  "modifier_elder_titan_echo_stomp",
+  "modifier_elder_titan_natural_order_armor",
+  "modifier_elder_titan_natural_order_magic_resistance",
+  "modifier_ember_spirit_fire_remnant",
+  "modifier_ember_spirit_fire_remnant_timer",
+  "modifier_ember_spirit_flame_guard",
+  "modifier_ember_spirit_flame_guard_debuff",
+  "modifier_ember_spirit_immolation_debuff",
+  "modifier_ember_spirit_searing_chains",
+  "modifier_ember_spirit_sleight_of_fist_caster",
+  "modifier_enchantress_enchant_slow",
+  "modifier_enchantress_natures_attendants",
+  "modifier_enchantress_untouchable_slow",
+  "modifier_enigma_event_horizon_aura_effect",
+  "modifier_enigma_malefice",
+  "modifier_enraged_wildkin_hurricane",
+  "modifier_enraged_wildkin_toughness_aura_bonus",
+  "modifier_flagbearer_creep_aura_effect",
+  "modifier_flamebreak_damage",
+  "modifier_flask_healing",
+  "modifier_forest_troll_high_priest_heal_amp_bonus",
+  "modifier_forest_troll_high_priest_mana_aura_bonus",
+  "modifier_forged_spirit_melting_strike_debuff",
+  "modifier_fountain_aura_buff",
+  "modifier_fountain_glyph",
+  "modifier_ghost_frost_attack_slow",
+  "modifier_giant_wolf_intimidate",
+  "modifier_grimstroke_dark_artistry_slow",
+  "modifier_grimstroke_ink_creature_debuff",
+  "modifier_grimstroke_ink_trail_debuff",
+  "modifier_grimstroke_spirit_walk_buff",
+  "modifier_hoodwink_acorn_shot_slow",
+  "modifier_huskar_berserkers_blood",
+  "modifier_huskar_burning_spear_debuff",
+  "modifier_huskar_inner_fire_disarm",
+  "modifier_huskar_inner_fire_knockback",
+  "modifier_huskar_life_break_charge",
+  "modifier_ice_vortex",
+  "modifier_invisible",
+  "modifier_invoke_bonuses",
+  "modifier_invoker_alacrity",
+  "modifier_invoker_chaos_meteor_burn",
+  "modifier_invoker_cold_snap",
+  "modifier_invoker_deafening_blast_disarm",
+  "modifier_invoker_deafening_blast_knockback",
+  "modifier_invoker_exort_instance",
+  "modifier_invoker_ghost_walk_enemy",
+  "modifier_invoker_ghost_walk_self",
+  "modifier_invoker_ice_wall_slow_debuff",
+  "modifier_invoker_quas_instance",
+  "modifier_invoker_tornado",
+  "modifier_invoker_wex_instance",
+  "modifier_invulnerable",
+  "modifier_item_ash_legion_shield",
+  "modifier_item_blood_grenade_debuff",
+  "modifier_item_bloodslinger_debuff",
+  "modifier_item_dustofappearance",
+  "modifier_item_headdress_aura",
+  "modifier_item_kobold_cup",
+  "modifier_item_phase_boots_active",
+  "modifier_item_polliwog_charm_buff",
+  "modifier_item_ring_of_basilius_effect",
+  "modifier_item_soul_ring_buff",
+  "modifier_item_urn_damage",
+  "modifier_item_urn_heal",
+  "modifier_jakiro_double_trouble",
+  "modifier_jakiro_dual_breath_burn",
+  "modifier_jakiro_dual_breath_slow",
+  "modifier_jakiro_ice_path_stun",
+  "modifier_jakiro_liquid_fire_burn",
+  "modifier_jakiro_liquid_ice_debuff",
+  "modifier_keeper_of_the_light_spirit_form",
+  "modifier_kez_echo_slash_slow",
+  "modifier_kez_falcon_rush",
+  "modifier_kez_grappling_claw_slow",
+  "modifier_kez_katana_bleed",
+  "modifier_kez_katana_shard_debuff",
+  "modifier_kez_shodo_sai_mark",
+  "modifier_kez_shodo_sai_parry",
+  "modifier_kez_switch_weapons_flutter_katana",
+  "modifier_kez_switch_weapons_flutter_sai",
+  "modifier_kobold_taskmaster_speed_aura_bonus",
+  "modifier_kunkka_ghost_ship_damage_absorb",
+  "modifier_kunkka_ghost_ship_damage_delay",
+  "modifier_kunkka_tidebringer",
+  "modifier_kunkka_torrent",
+  "modifier_kunkka_torrent_slow",
+  "modifier_kunkka_x_marks_the_spot",
+  "modifier_largo_catchy_lick_buff",
+  "modifier_largo_frogstomp_debuff",
+  "modifier_legion_commander_intimidate_slow",
+  "modifier_legion_commander_moment_of_courage",
+  "modifier_legion_commander_moment_of_courage_lifesteal",
+  "modifier_legion_commander_outfight_them_buff",
+  "modifier_legion_commander_overwhelming_odds",
+  "modifier_legion_commander_press_the_attack",
+  "modifier_leshrac_diabolic_edict",
+  "modifier_leshrac_lightning_storm_slow",
+  "modifier_leshrac_pulse_nova",
+  "modifier_lich_frost_shield",
+  "modifier_lich_frost_shield_slow",
+  "modifier_lich_frostnova_slow",
+  "modifier_lich_sinister_gaze",
+  "modifier_lina_fiery_soul",
+  "modifier_lina_laguna_blade",
+  "modifier_lina_slow_burn",
+  "modifier_lion_finger_of_death_kill_counter",
+  "modifier_lion_impale",
+  "modifier_lion_to_hell_and_back_respawn_buff",
+  "modifier_lion_voodoo",
+  "modifier_lone_druid_entangle_counter",
+  "modifier_lone_druid_savage_roar",
+  "modifier_lone_druid_spirit_bear_entangle",
+  "modifier_lone_druid_spirit_bear_entangle_effect",
+  "modifier_lone_druid_spirit_link",
+  "modifier_luna_lunar_blessing_aura",
+  "modifier_lycan_feral_impulse",
+  "modifier_lycan_howl",
+  "modifier_lycan_pack_hunter_marked",
+  "modifier_magnataur_empower",
+  "modifier_magnataur_reverse_polarity",
+  "modifier_magnataur_reverse_polarity_stun",
+  "modifier_magnataur_shockwave",
+  "modifier_magnataur_skewer_slow",
+  "modifier_maledict",
+  "modifier_marci_bodyguard_self",
+  "modifier_marci_bodyguarded",
+  "modifier_marci_companion_run_ally_movespeed",
+  "modifier_marci_dispose_debuff",
+  "modifier_marci_unleash",
+  "modifier_marci_unleash_flurry",
+  "modifier_marci_unleash_flurry_cooldown",
+  "modifier_marci_unleash_flurry_pulse_debuff",
+  "modifier_meepo_earthbind",
+  "modifier_meepo_geostrike_debuff",
+  "modifier_monkey_king_boundless_strike_stun",
+  "modifier_monkey_king_fur_army_bonus_damage",
+  "modifier_monkey_king_quadruple_tap_bonuses",
+  "modifier_monkey_king_quadruple_tap_counter",
+  "modifier_monkey_king_spring_slow",
+  "modifier_monkey_king_transform",
+  "modifier_morphling_adaptive_strike",
+  "modifier_morphling_morph_agi",
+  "modifier_morphling_morph_str",
+  "modifier_mudgolem_cloak_aura_bonus",
+  "modifier_necrolyte_ghost_shroud_active",
+  "modifier_necrolyte_ghost_shroud_aura_effect",
+  "modifier_necrolyte_heartstopper_aura",
+  "modifier_necrolyte_heartstopper_aura_effect",
+  "modifier_necrolyte_reapers_scythe",
+  "modifier_necrolyte_reapers_scythe_respawn_time",
+  "modifier_necrolyte_sadist_counter",
+  "modifier_nevermore_necromastery",
+  "modifier_nevermore_presence",
+  "modifier_nevermore_presence_aura",
+  "modifier_nevermore_requiem_slow",
+  "modifier_nevermore_shadowraze_debuff",
+  "modifier_night_stalker_crippling_fear",
+  "modifier_night_stalker_crippling_fear_aura",
+  "modifier_night_stalker_void",
+  "modifier_nyx_assassin_impale",
+  "modifier_nyx_assassin_scarab_metabolism",
+  "modifier_nyx_assassin_spiked_carapace",
+  "modifier_nyx_assassin_vendetta",
+  "modifier_obsidian_destroyer_astral_imprisonment_prison",
+  "modifier_obsidian_destroyer_equilibrium_barrier",
+  "modifier_obsidian_destroyer_equilibrium_buff_counter",
+  "modifier_obsidian_destroyer_equilibrium_debuff_counter",
+  "modifier_odobenus_blight_debuff",
+  "modifier_ogre_magi_bloodlust",
+  "modifier_ogre_magi_ignite",
+  "modifier_ogre_seal_pup_disapproval",
+  "modifier_omniknight_degen_aura_effect",
+  "modifier_omniknight_hammer_of_purity_bomb",
+  "modifier_omniknight_martyr",
+  "modifier_oracle_fates_edict",
+  "modifier_oracle_fortunes_end_purge",
+  "modifier_oracle_purifying_flames",
+  "modifier_orb_of_corrosion_debuff",
+  "modifier_orb_of_frost_debuff",
+  "modifier_pangolier_fortune_favors_the_bold_effect",
+  "modifier_pangolier_gyroshell",
+  "modifier_pangolier_gyroshell_ricochet",
+  "modifier_pangolier_luckyshot_disarm",
+  "modifier_pangolier_shield_crash_buff",
+  "modifier_pangolier_swashbuckle_attack",
+  "modifier_pangolier_swashbuckle_slow",
+  "modifier_path_movespeed",
+  "modifier_phantom_assassin_blur_active",
+  "modifier_phantom_assassin_blurred",
+  "modifier_phantom_assassin_stiflingdagger",
+  "modifier_phoenix_dying_light_debuff",
+  "modifier_phoenix_fire_spirit_burn",
+  "modifier_phoenix_fire_spirit_count",
+  "modifier_phoenix_icarus_dive_burn",
+  "modifier_phoenix_sun_ray_blind",
+  "modifier_polar_furbolg_ursa_warrior_thunder_clap",
+  "modifier_primal_beast_onslaught_movement_adjustable",
+  "modifier_primal_beast_onslaught_windup",
+  "modifier_primal_beast_roared_self",
+  "modifier_primal_beast_trample",
+  "modifier_primal_beast_uproar",
+  "modifier_primal_beast_uproar_slow",
+  "modifier_puck_coiled",
+  "modifier_puck_phase_shift",
+  "modifier_pudge_dismember",
+  "modifier_pudge_flesh_heap_block",
+  "modifier_pudge_innate_graft_flesh",
+  "modifier_pudge_meat_hook",
+  "modifier_pudge_meat_hook_reveal",
+  "modifier_pudge_rot",
+  "modifier_pugna_decrepify",
+  "modifier_pugna_life_drain_caster",
+  "modifier_pugna_nether_ward_aura",
+  "modifier_queenofpain_shadow_strike",
+  "modifier_queenofpain_sonic_wave_damage",
+  "modifier_rattletrap_rocket_flare_slow",
+  "modifier_razor_eye_of_the_storm",
+  "modifier_razor_eye_of_the_storm_armor",
+  "modifier_razor_plasma_field_slow",
+  "modifier_razor_static_link_buff",
+  "modifier_razor_static_link_debuff",
+  "modifier_riki_blinkstrike_slow",
+  "modifier_riki_smoke_screen",
+  "modifier_ringmaster_impalement_bleed",
+  "modifier_ringmaster_the_box_buff",
+  "modifier_ringmaster_whoopee_cushion_debuff",
+  "modifier_rubick_curiosity_from_heroes_tracker",
+  "modifier_rubick_fade_bolt_debuff",
+  "modifier_rubick_spell_steal",
+  "modifier_rubick_telekinesis",
+  "modifier_rubick_telekinesis_stun",
+  "modifier_rune_arcane",
+  "modifier_rune_doubledamage",
+  "modifier_rune_haste",
+  "modifier_rune_invis",
+  "modifier_rune_regen",
+  "modifier_rune_shield",
+  "modifier_sand_king_caustic_finale_orb",
+  "modifier_sand_king_epicenter",
+  "modifier_sand_king_epicenter_slow",
+  "modifier_sand_king_scorpion_strike_slow",
+  "modifier_sandking_impale",
+  "modifier_satyr_trickster_purge",
+  "modifier_shadow_demon_disruption",
+  "modifier_shadow_demon_disseminate",
+  "modifier_shadow_demon_menace_crushed",
+  "modifier_shadow_demon_shadow_poison",
+  "modifier_shadow_shaman_shackles",
+  "modifier_shadow_shaman_voodoo",
+  "modifier_shredder_chakram_debuff",
+  "modifier_shredder_chakram_disarm",
+  "modifier_shredder_whirling_death_debuff",
+  "modifier_shukuchi_slow",
+  "modifier_silence",
+  "modifier_silencer_brain_drain",
+  "modifier_silencer_curse_of_the_silent",
+  "modifier_silencer_last_word_disarm",
+  "modifier_skywrath_mage_ancient_seal",
+  "modifier_skywrath_mage_arcana_kill_effect",
+  "modifier_skywrath_mage_arcane_bolt_lifesteal",
+  "modifier_skywrath_mage_concussive_shot_slow",
+  "modifier_skywrath_mage_shield_barrier",
+  "modifier_slardar_amplify_damage",
+  "modifier_slardar_seaborn_sentinel_river",
+  "modifier_slark_essence_shift",
+  "modifier_slark_essence_shift_debuff_counter",
+  "modifier_slark_saltwater_shiv",
+  "modifier_slark_saltwater_shiv_effect",
+  "modifier_slark_shadow_dance",
+  "modifier_slark_shadow_dance_passive_regen",
+  "modifier_slithereen_crush",
+  "modifier_smoke_of_deceit",
+  "modifier_snapfire_lil_shredder_buff",
+  "modifier_snapfire_lil_shredder_debuff",
+  "modifier_snapfire_magma_burn_slow",
+  "modifier_snapfire_mortimer_kisses",
+  "modifier_snapfire_scatterblast_slow",
+  "modifier_sniper_assassinate",
+  "modifier_sniper_headshot_slow",
+  "modifier_sniper_shrapnel_slow",
+  "modifier_sniper_take_aim_bonus",
+  "modifier_spectre_spectral_dagger",
+  "modifier_spectre_spectral_dagger_in_path",
+  "modifier_spirit_breaker_bulldoze",
+  "modifier_spirit_breaker_charge_of_darkness",
+  "modifier_spirit_breaker_charge_of_darkness_target",
+  "modifier_storm_spirit_ball_lightning",
+  "modifier_storm_spirit_electric_vortex_pull",
+  "modifier_storm_spirit_galvanized",
+  "modifier_storm_spirit_overload",
+  "modifier_storm_spirit_overload_debuff",
+  "modifier_stunned",
+  "modifier_sven_warcry",
+  "modifier_tango_heal",
+  "modifier_techies_reactive_tazer",
+  "modifier_techies_reactive_tazer_disarmed",
+  "modifier_techies_sticky_bomb_slow",
+  "modifier_techies_sticky_bomb_slow_secondary",
+  "modifier_teleporting",
+  "modifier_tidehunter_anchor_smash",
+  "modifier_tinker_laser_blind",
+  "modifier_tinker_rearm",
+  "modifier_tiny_avalanche_stun",
+  "modifier_tiny_toss_tree_bonus",
+  "modifier_tiny_tree_grab",
+  "modifier_tornado_tempest_debuff",
+  "modifier_tower_aura_bonus",
+  "modifier_treant_living_armor",
+  "modifier_tusk_tag_team",
+  "modifier_tusk_tag_team_attack_slow",
+  "modifier_tusk_tag_team_slow",
+  "modifier_underlord_portal_buff",
+  "modifier_vengefulspirit_command_aura_effect",
+  "modifier_vengefulspirit_wave_of_terror",
+  "modifier_venomancer_poison_sting",
+  "modifier_venomancer_poison_sting_ward",
+  "modifier_venomancer_snakebite",
+  "modifier_venomancer_venomous_gale",
+  "modifier_viper_corrosive_skin_slow",
+  "modifier_viper_nethertoxin",
+  "modifier_viper_poison_attack_slow",
+  "modifier_viper_viper_strike_slow",
+  "modifier_visage_grave_chill_buff",
+  "modifier_visage_grave_chill_debuff",
+  "modifier_visage_silent_as_the_grave",
+  "modifier_visage_silent_as_the_grave_bonus",
+  "modifier_void_spirit_aether_remnant_pull",
+  "modifier_void_spirit_astral_step_debuff",
+  "modifier_void_spirit_resonant_pulse_physical_buff",
+  "modifier_warlock_fatal_bonds",
+  "modifier_warlock_shadow_word",
+  "modifier_weaver_swarm_debuff",
+  "modifier_weaver_threads_of_fate_established",
+  "modifier_windrunner_powershot_slow",
+  "modifier_windrunner_shackle_shot",
+  "modifier_windrunner_tailwind_counter",
+  "modifier_windrunner_windrun",
+  "modifier_winter_wyvern_arctic_burn_flight",
+  "modifier_winter_wyvern_arctic_burn_slow",
+  "modifier_winter_wyvern_cold_embrace",
+  "modifier_winter_wyvern_splinter_blast_slow",
+  "modifier_wisp_overcharge",
+  "modifier_wisp_spirits",
+  "modifier_wisp_tether",
+  "modifier_wisp_tether_cooldown",
+  "modifier_wisp_tether_haste",
+  "modifier_wisp_tether_slow",
+  "modifier_zuus_static_field_slow"
+ ],
+ "own": [
+  "modifier_bane_enfeeble_effect",
+  "modifier_bane_ichor_of_nyctasha_debuff",
+  "modifier_bane_nightmare",
+  "modifier_bane_nightmare_invulnerable",
+  "modifier_bashed",
+  "modifier_batrider_displacement_buff",
+  "modifier_batrider_sticky_napalm",
+  "modifier_beastmaster_axe_stack_counter",
+  "modifier_beastmaster_boar_poison_effect",
+  "modifier_beastmaster_inner_beast",
+  "modifier_black_drake_magic_amplification",
+  "modifier_blight_stone_buff",
+  "modifier_bloodseeker_thirst_speed",
+  "modifier_clinkz_wind_walk",
+  "modifier_cold_feet",
+  "modifier_dark_seer_vacuum",
+  "modifier_dazzle_poison_touch",
+  "modifier_invisible",
+  "modifier_nyx_assassin_vendetta",
+  "modifier_obsidian_destroyer_astral_imprisonment_prison",
+  "modifier_pangolier_gyroshell_ricochet",
+  "modifier_puck_phase_shift",
+  "modifier_rune_invis",
+  "modifier_rune_regen",
+  "modifier_slardar_seaborn_sentinel_river",
+  "modifier_slark_shadow_dance",
+  "modifier_smoke_of_deceit",
+  "modifier_weaver_threads_of_fate_established"
+ ],
+ "share": {
+  "modifier_abaddon_aphotic_shield": 0.0164,
+  "modifier_abaddon_borrowed_time": 0.0082,
+  "modifier_abaddon_frostmourne_buff": 0.0115,
+  "modifier_abaddon_frostmourne_debuff_bonus": 0.0093,
+  "modifier_abaddon_mist_coil_effect": 0.0082,
+  "modifier_alchemist_acid_spray": 0.0054,
+  "modifier_alchemist_corrosive_weaponry_debuff": 0.0108,
+  "modifier_alchemist_goblins_greed": 0.0054,
+  "modifier_alchemist_unstable_concoction": 0.0054,
+  "modifier_ancient_apparition_bone_chill_debuff": 0.0234,
+  "modifier_ancient_rock_golem_weakening": 0.023,
+  "modifier_ancientapparition_coldfeet_freeze": 0.0078,
+  "modifier_antimage_persectur_slow": 0.0082,
+  "modifier_arc_warden_flux": 0.0108,
+  "modifier_arc_warden_magnetic_field_attack_speed": 0.0108,
+  "modifier_arc_warden_magnetic_field_evasion": 0.0108,
+  "modifier_arc_warden_spark_wraith_purge": 0.0108,
+  "modifier_armor_per_barracks": 0.0115,
+  "modifier_axe_battle_hunger": 0.0082,
+  "modifier_axe_berserkers_call": 0.0164,
+  "modifier_bane_enfeeble_effect": 0.0108,
+  "modifier_bane_ichor_of_nyctasha_debuff": 0.0054,
+  "modifier_bane_nightmare": 0.0115,
+  "modifier_bane_nightmare_invulnerable": 0.0115,
+  "modifier_bashed": 0.0246,
+  "modifier_batrider_displacement_buff": 0.0323,
+  "modifier_batrider_firefly": 0.0323,
+  "modifier_batrider_flaming_lasso": 0.0108,
+  "modifier_batrider_flaming_lasso_self": 0.0108,
+  "modifier_batrider_sticky_napalm": 0.043,
+  "modifier_beastmaster_axe_stack_counter": 0.0187,
+  "modifier_beastmaster_boar_poison_effect": 0.0164,
+  "modifier_beastmaster_inner_beast": 0.0164,
+  "modifier_beastmaster_primal_roar_slow": 0.0054,
+  "modifier_beastmaster_primal_roar_speed": 0.0161,
+  "modifier_black_drake_magic_amplification": 0.0215,
+  "modifier_blight_stone_buff": 0.1028,
+  "modifier_bloodseeker_bloodrage": 0.0093,
+  "modifier_bloodseeker_rupture": 0.0093,
+  "modifier_bloodseeker_thirst_speed": 0.0093,
+  "modifier_bloodseeker_thirst_vision": 0.0164,
+  "modifier_bottle_regeneration": 1.0,
+  "modifier_bounty_hunter_big_game_hunter_tracks": 0.123,
+  "modifier_bounty_hunter_wind_walk_slow": 0.0492,
+  "modifier_break": 0.0082,
+  "modifier_brewmaster_cinder_brew": 0.0093,
+  "modifier_brewmaster_drunken_brawler_brewed_up": 0.0054,
+  "modifier_brewmaster_drunken_brawler_brewed_up_hangover": 0.0054,
+  "modifier_brewmaster_liquid_courage_passive": 0.0054,
+  "modifier_brewmaster_thunder_clap": 0.0093,
+  "modifier_broodmother_incapacitating_bite_orb": 0.0234,
+  "modifier_broodmother_insatiable_hunger": 0.0234,
+  "modifier_broodmother_insatiable_hunger_aura": 0.0234,
+  "modifier_broodmother_poison_sting_debuff": 0.0156,
+  "modifier_broodmother_spawn_spiderite_debuff": 0.0156,
+  "modifier_broodmother_spawn_spiderlings": 0.0156,
+  "modifier_broodmother_spawn_spiderlings_slow": 0.0156,
+  "modifier_broodmother_spiders_milk_heal": 0.0234,
+  "modifier_broodmother_spin_web": 0.0234,
+  "modifier_centaur_khan_endurance_aura_bonus": 0.0054,
+  "modifier_chaos_knight_reality_rift_debuff": 0.0082,
+  "modifier_chen_divine_favor": 0.0054,
+  "modifier_chen_penitence": 0.0115,
+  "modifier_chen_penitence_attack_speed_buff": 0.0115,
+  "modifier_chilling_touch_super_slow": 0.023,
+  "modifier_clarity_potion": 0.3551,
+  "modifier_clinkz_death_pact": 0.0093,
+  "modifier_clinkz_infernal_shred_armor_piercing": 0.0108,
+  "modifier_clinkz_strafe": 0.0093,
+  "modifier_clinkz_wind_walk": 0.0093,
+  "modifier_cold_feet": 0.0187,
+  "modifier_creep_bonus_xp": 1.0,
+  "modifier_crystal_maiden_brilliance_aura_effect": 0.0977,
+  "modifier_crystal_maiden_crystal_nova": 0.0115,
+  "modifier_crystal_maiden_crystal_nova_barrier": 0.0093,
+  "modifier_crystal_maiden_frostbite": 0.0164,
+  "modifier_dark_seer_ion_shell": 0.0082,
+  "modifier_dark_seer_surge": 0.0082,
+  "modifier_dark_seer_vacuum": 0.0082,
+  "modifier_dark_troll_warlord_ensnare": 0.0078,
+  "modifier_dark_willow_bramble_maze": 0.0215,
+  "modifier_dark_willow_cursed_crown": 0.0115,
+  "modifier_dawnbreaker_converge": 0.0187,
+  "modifier_dawnbreaker_fire_wreath_attack_bonus": 0.0093,
+  "modifier_dawnbreaker_fire_wreath_caster": 0.0093,
+  "modifier_dawnbreaker_fire_wreath_slow": 0.0187,
+  "modifier_dawnbreaker_fire_wreath_smash_stun": 0.0187,
+  "modifier_dawnbreaker_luminosity_attack_buff": 0.0093,
+  "modifier_dawnbreaker_solar_guardian_disable": 0.0093,
+  "modifier_dazzle_innate_weave_armor_counter": 0.0645,
+  "modifier_dazzle_poison_touch": 0.0484,
+  "modifier_dazzle_shallow_grave": 0.0108,
+  "modifier_death_prophet_exorcism": 0.028,
+  "modifier_death_prophet_spirit_siphon": 0.0374,
+  "modifier_death_prophet_spirit_siphon_slow": 0.0374,
+  "modifier_disruptor_thunder_strike": 0.0187,
+  "modifier_doom_bringer_infernal_blade_burn": 0.0054,
+  "modifier_doom_bringer_lvl_pain_debuff": 0.0054,
+  "modifier_dragon_knight_corrosive_breath_dot": 0.0215,
+  "modifier_dragon_knight_dragon_form": 0.023,
+  "modifier_dragon_knight_frost_breath_slow": 0.0215,
+  "modifier_dragonknight_breathefire_reduction": 0.046,
+  "modifier_drow_ranger_frost_arrows_slow": 0.0082,
+  "modifier_drow_ranger_marksmanship_aura_bonus": 0.0115,
+  "modifier_drow_ranger_multishot": 0.0082,
+  "modifier_drow_ranger_wave_of_silence_buff": 0.0082,
+  "modifier_drowranger_wave_of_silence": 0.0082,
+  "modifier_earth_spirit_boulder_smash": 0.023,
+  "modifier_earth_spirit_boulder_smash_debuff": 0.023,
+  "modifier_earth_spirit_geomagnetic_grip_debuff": 0.023,
+  "modifier_earth_spirit_magnetize": 0.0115,
+  "modifier_earthshaker_enchant_totem": 1.0,
+  "modifier_earthshaker_fissure_stun": 0.9032,
+  "modifier_eimermole_miners": 0.1149,
+  "modifier_eimermole_miners_slam_slow": 0.0115,
+  "modifier_elder_titan_echo_stomp": 0.0093,
+  "modifier_elder_titan_natural_order_armor": 0.0093,
+  "modifier_elder_titan_natural_order_magic_resistance": 0.0093,
+  "modifier_ember_spirit_fire_remnant": 0.0187,
+  "modifier_ember_spirit_fire_remnant_timer": 0.046,
+  "modifier_ember_spirit_flame_guard": 0.069,
+  "modifier_ember_spirit_flame_guard_debuff": 0.069,
+  "modifier_ember_spirit_immolation_debuff": 0.069,
+  "modifier_ember_spirit_searing_chains": 0.069,
+  "modifier_ember_spirit_sleight_of_fist_caster": 0.0575,
+  "modifier_enchantress_enchant_slow": 0.0164,
+  "modifier_enchantress_natures_attendants": 0.0054,
+  "modifier_enchantress_untouchable_slow": 0.0054,
+  "modifier_enigma_event_horizon_aura_effect": 0.0082,
+  "modifier_enigma_malefice": 0.0082,
+  "modifier_enraged_wildkin_hurricane": 0.0054,
+  "modifier_enraged_wildkin_toughness_aura_bonus": 0.0054,
+  "modifier_flagbearer_creep_aura_effect": 1.0,
+  "modifier_flamebreak_damage": 0.0269,
+  "modifier_flask_healing": 0.1721,
+  "modifier_forest_troll_high_priest_heal_amp_bonus": 0.0054,
+  "modifier_forest_troll_high_priest_mana_aura_bonus": 0.0054,
+  "modifier_forged_spirit_melting_strike_debuff": 0.9062,
+  "modifier_fountain_aura_buff": 0.7541,
+  "modifier_fountain_glyph": 0.5747,
+  "modifier_ghost_frost_attack_slow": 0.0108,
+  "modifier_giant_wolf_intimidate": 0.0115,
+  "modifier_grimstroke_dark_artistry_slow": 0.0376,
+  "modifier_grimstroke_ink_creature_debuff": 0.0323,
+  "modifier_grimstroke_ink_trail_debuff": 0.0538,
+  "modifier_grimstroke_spirit_walk_buff": 0.0269,
+  "modifier_hoodwink_acorn_shot_slow": 0.0374,
+  "modifier_huskar_berserkers_blood": 0.0117,
+  "modifier_huskar_burning_spear_debuff": 0.0117,
+  "modifier_huskar_inner_fire_disarm": 0.0093,
+  "modifier_huskar_inner_fire_knockback": 0.0093,
+  "modifier_huskar_life_break_charge": 0.0108,
+  "modifier_ice_vortex": 0.023,
+  "modifier_invisible": 1.0,
+  "modifier_invoke_bonuses": 0.9258,
+  "modifier_invoker_alacrity": 0.0547,
+  "modifier_invoker_chaos_meteor_burn": 0.1914,
+  "modifier_invoker_cold_snap": 0.9219,
+  "modifier_invoker_deafening_blast_disarm": 0.0781,
+  "modifier_invoker_deafening_blast_knockback": 0.0781,
+  "modifier_invoker_exort_instance": 0.9961,
+  "modifier_invoker_ghost_walk_enemy": 0.0234,
+  "modifier_invoker_ghost_walk_self": 0.0352,
+  "modifier_invoker_ice_wall_slow_debuff": 0.6602,
+  "modifier_invoker_quas_instance": 1.0,
+  "modifier_invoker_tornado": 0.1953,
+  "modifier_invoker_wex_instance": 0.4883,
+  "modifier_invulnerable": 0.2989,
+  "modifier_item_ash_legion_shield": 0.0093,
+  "modifier_item_blood_grenade_debuff": 0.3438,
+  "modifier_item_bloodslinger_debuff": 0.2773,
+  "modifier_item_dustofappearance": 0.1379,
+  "modifier_item_headdress_aura": 0.0093,
+  "modifier_item_kobold_cup": 0.0115,
+  "modifier_item_phase_boots_active": 0.1954,
+  "modifier_item_polliwog_charm_buff": 0.0115,
+  "modifier_item_ring_of_basilius_effect": 0.1398,
+  "modifier_item_soul_ring_buff": 0.1183,
+  "modifier_item_urn_damage": 0.0575,
+  "modifier_item_urn_heal": 0.0345,
+  "modifier_jakiro_double_trouble": 0.0093,
+  "modifier_jakiro_dual_breath_burn": 0.0187,
+  "modifier_jakiro_dual_breath_slow": 0.0187,
+  "modifier_jakiro_ice_path_stun": 0.0078,
+  "modifier_jakiro_liquid_fire_burn": 0.0156,
+  "modifier_jakiro_liquid_ice_debuff": 0.0093,
+  "modifier_keeper_of_the_light_spirit_form": 0.0054,
+  "modifier_kez_echo_slash_slow": 0.0164,
+  "modifier_kez_falcon_rush": 0.0082,
+  "modifier_kez_grappling_claw_slow": 0.0164,
+  "modifier_kez_katana_bleed": 0.0164,
+  "modifier_kez_katana_shard_debuff": 0.0082,
+  "modifier_kez_shodo_sai_mark": 0.0164,
+  "modifier_kez_shodo_sai_parry": 0.0164,
+  "modifier_kez_switch_weapons_flutter_katana": 0.0164,
+  "modifier_kez_switch_weapons_flutter_sai": 0.0164,
+  "modifier_kobold_taskmaster_speed_aura_bonus": 0.046,
+  "modifier_kunkka_ghost_ship_damage_absorb": 0.0161,
+  "modifier_kunkka_ghost_ship_damage_delay": 0.0161,
+  "modifier_kunkka_tidebringer": 0.0161,
+  "modifier_kunkka_torrent": 0.0161,
+  "modifier_kunkka_torrent_slow": 0.0161,
+  "modifier_kunkka_x_marks_the_spot": 0.0161,
+  "modifier_largo_catchy_lick_buff": 0.0054,
+  "modifier_largo_frogstomp_debuff": 0.0108,
+  "modifier_legion_commander_intimidate_slow": 0.0117,
+  "modifier_legion_commander_moment_of_courage": 0.0082,
+  "modifier_legion_commander_moment_of_courage_lifesteal": 0.0082,
+  "modifier_legion_commander_outfight_them_buff": 0.0117,
+  "modifier_legion_commander_overwhelming_odds": 0.0117,
+  "modifier_legion_commander_press_the_attack": 0.0117,
+  "modifier_leshrac_diabolic_edict": 0.0161,
+  "modifier_leshrac_lightning_storm_slow": 0.0215,
+  "modifier_leshrac_pulse_nova": 0.0161,
+  "modifier_lich_frost_shield": 0.0345,
+  "modifier_lich_frost_shield_slow": 0.0345,
+  "modifier_lich_frostnova_slow": 0.0093,
+  "modifier_lich_sinister_gaze": 0.0117,
+  "modifier_lina_fiery_soul": 0.0345,
+  "modifier_lina_laguna_blade": 0.0115,
+  "modifier_lina_slow_burn": 0.0345,
+  "modifier_lion_finger_of_death_kill_counter": 0.0108,
+  "modifier_lion_impale": 0.0484,
+  "modifier_lion_to_hell_and_back_respawn_buff": 0.0054,
+  "modifier_lion_voodoo": 0.0195,
+  "modifier_lone_druid_entangle_counter": 0.0054,
+  "modifier_lone_druid_savage_roar": 0.0054,
+  "modifier_lone_druid_spirit_bear_entangle": 0.0054,
+  "modifier_lone_druid_spirit_bear_entangle_effect": 0.0054,
+  "modifier_lone_druid_spirit_link": 0.0054,
+  "modifier_luna_lunar_blessing_aura": 0.1066,
+  "modifier_lycan_feral_impulse": 0.0093,
+  "modifier_lycan_howl": 0.1022,
+  "modifier_lycan_pack_hunter_marked": 0.0108,
+  "modifier_magnataur_empower": 0.0161,
+  "modifier_magnataur_reverse_polarity": 0.0108,
+  "modifier_magnataur_reverse_polarity_stun": 0.0108,
+  "modifier_magnataur_shockwave": 0.043,
+  "modifier_magnataur_skewer_slow": 0.0352,
+  "modifier_maledict": 0.0117,
+  "modifier_marci_bodyguard_self": 0.0082,
+  "modifier_marci_bodyguarded": 0.0115,
+  "modifier_marci_companion_run_ally_movespeed": 0.0376,
+  "modifier_marci_dispose_debuff": 0.0376,
+  "modifier_marci_unleash": 0.0156,
+  "modifier_marci_unleash_flurry": 0.0156,
+  "modifier_marci_unleash_flurry_cooldown": 0.0156,
+  "modifier_marci_unleash_flurry_pulse_debuff": 0.0156,
+  "modifier_meepo_earthbind": 0.0093,
+  "modifier_meepo_geostrike_debuff": 0.0093,
+  "modifier_monkey_king_boundless_strike_stun": 0.043,
+  "modifier_monkey_king_fur_army_bonus_damage": 0.0054,
+  "modifier_monkey_king_quadruple_tap_bonuses": 0.0376,
+  "modifier_monkey_king_quadruple_tap_counter": 0.0376,
+  "modifier_monkey_king_spring_slow": 0.0187,
+  "modifier_monkey_king_transform": 0.0376,
+  "modifier_morphling_adaptive_strike": 0.0054,
+  "modifier_morphling_morph_agi": 0.0054,
+  "modifier_morphling_morph_str": 0.0054,
+  "modifier_mudgolem_cloak_aura_bonus": 0.0115,
+  "modifier_necrolyte_ghost_shroud_active": 0.0328,
+  "modifier_necrolyte_ghost_shroud_aura_effect": 0.0328,
+  "modifier_necrolyte_heartstopper_aura": 0.0574,
+  "modifier_necrolyte_heartstopper_aura_effect": 0.0574,
+  "modifier_necrolyte_reapers_scythe": 0.0108,
+  "modifier_necrolyte_reapers_scythe_respawn_time": 0.0082,
+  "modifier_necrolyte_sadist_counter": 0.0574,
+  "modifier_nevermore_necromastery": 0.028,
+  "modifier_nevermore_presence": 0.028,
+  "modifier_nevermore_presence_aura": 0.028,
+  "modifier_nevermore_requiem_slow": 0.0078,
+  "modifier_nevermore_shadowraze_debuff": 0.028,
+  "modifier_night_stalker_crippling_fear": 0.0093,
+  "modifier_night_stalker_crippling_fear_aura": 0.0093,
+  "modifier_night_stalker_void": 0.0093,
+  "modifier_nyx_assassin_impale": 0.043,
+  "modifier_nyx_assassin_scarab_metabolism": 0.0108,
+  "modifier_nyx_assassin_spiked_carapace": 0.0108,
+  "modifier_nyx_assassin_vendetta": 0.0093,
+  "modifier_obsidian_destroyer_astral_imprisonment_prison": 0.0805,
+  "modifier_obsidian_destroyer_equilibrium_barrier": 0.069,
+  "modifier_obsidian_destroyer_equilibrium_buff_counter": 0.0805,
+  "modifier_obsidian_destroyer_equilibrium_debuff_counter": 0.0805,
+  "modifier_odobenus_blight_debuff": 0.0805,
+  "modifier_ogre_magi_bloodlust": 0.0187,
+  "modifier_ogre_magi_ignite": 0.028,
+  "modifier_ogre_seal_pup_disapproval": 0.0345,
+  "modifier_omniknight_degen_aura_effect": 0.041,
+  "modifier_omniknight_hammer_of_purity_bomb": 0.0246,
+  "modifier_omniknight_martyr": 0.0164,
+  "modifier_oracle_fates_edict": 0.0093,
+  "modifier_oracle_fortunes_end_purge": 0.0187,
+  "modifier_oracle_purifying_flames": 0.0187,
+  "modifier_orb_of_corrosion_debuff": 0.1022,
+  "modifier_orb_of_frost_debuff": 0.0591,
+  "modifier_pangolier_fortune_favors_the_bold_effect": 0.046,
+  "modifier_pangolier_gyroshell": 0.0082,
+  "modifier_pangolier_gyroshell_ricochet": 0.0082,
+  "modifier_pangolier_luckyshot_disarm": 0.0093,
+  "modifier_pangolier_shield_crash_buff": 0.046,
+  "modifier_pangolier_swashbuckle_attack": 0.046,
+  "modifier_pangolier_swashbuckle_slow": 0.046,
+  "modifier_path_movespeed": 0.5747,
+  "modifier_phantom_assassin_blur_active": 0.0093,
+  "modifier_phantom_assassin_blurred": 0.0093,
+  "modifier_phantom_assassin_stiflingdagger": 0.0164,
+  "modifier_phoenix_dying_light_debuff": 0.0164,
+  "modifier_phoenix_fire_spirit_burn": 0.0093,
+  "modifier_phoenix_fire_spirit_count": 0.0093,
+  "modifier_phoenix_icarus_dive_burn": 0.0164,
+  "modifier_phoenix_sun_ray_blind": 0.0164,
+  "modifier_polar_furbolg_ursa_warrior_thunder_clap": 0.0345,
+  "modifier_primal_beast_onslaught_movement_adjustable": 0.043,
+  "modifier_primal_beast_onslaught_windup": 0.043,
+  "modifier_primal_beast_roared_self": 0.0082,
+  "modifier_primal_beast_trample": 0.043,
+  "modifier_primal_beast_uproar": 0.0082,
+  "modifier_primal_beast_uproar_slow": 0.0082,
+  "modifier_puck_coiled": 0.0082,
+  "modifier_puck_phase_shift": 0.0508,
+  "modifier_pudge_dismember": 0.0082,
+  "modifier_pudge_flesh_heap_block": 0.0187,
+  "modifier_pudge_innate_graft_flesh": 0.0187,
+  "modifier_pudge_meat_hook": 0.0806,
+  "modifier_pudge_meat_hook_reveal": 0.0492,
+  "modifier_pudge_rot": 0.0968,
+  "modifier_pugna_decrepify": 0.0246,
+  "modifier_pugna_life_drain_caster": 0.0082,
+  "modifier_pugna_nether_ward_aura": 0.0164,
+  "modifier_queenofpain_shadow_strike": 0.6393,
+  "modifier_queenofpain_sonic_wave_damage": 0.1311,
+  "modifier_rattletrap_rocket_flare_slow": 0.0078,
+  "modifier_razor_eye_of_the_storm": 0.0093,
+  "modifier_razor_eye_of_the_storm_armor": 0.0093,
+  "modifier_razor_plasma_field_slow": 0.0187,
+  "modifier_razor_static_link_buff": 0.0093,
+  "modifier_razor_static_link_debuff": 0.0187,
+  "modifier_riki_blinkstrike_slow": 0.0591,
+  "modifier_riki_smoke_screen": 0.0376,
+  "modifier_ringmaster_impalement_bleed": 0.0164,
+  "modifier_ringmaster_the_box_buff": 0.0054,
+  "modifier_ringmaster_whoopee_cushion_debuff": 0.0187,
+  "modifier_rubick_curiosity_from_heroes_tracker": 0.0078,
+  "modifier_rubick_fade_bolt_debuff": 0.0547,
+  "modifier_rubick_spell_steal": 0.0117,
+  "modifier_rubick_telekinesis": 0.0391,
+  "modifier_rubick_telekinesis_stun": 0.0391,
+  "modifier_rune_arcane": 0.086,
+  "modifier_rune_doubledamage": 0.0984,
+  "modifier_rune_haste": 0.1149,
+  "modifier_rune_invis": 0.092,
+  "modifier_rune_regen": 0.1066,
+  "modifier_rune_shield": 0.0902,
+  "modifier_sand_king_caustic_finale_orb": 1.0,
+  "modifier_sand_king_epicenter": 0.1494,
+  "modifier_sand_king_epicenter_slow": 0.1034,
+  "modifier_sand_king_scorpion_strike_slow": 0.9885,
+  "modifier_sandking_impale": 0.931,
+  "modifier_satyr_trickster_purge": 0.0164,
+  "modifier_shadow_demon_disruption": 0.0161,
+  "modifier_shadow_demon_disseminate": 0.0078,
+  "modifier_shadow_demon_menace_crushed": 0.0215,
+  "modifier_shadow_demon_shadow_poison": 0.0195,
+  "modifier_shadow_shaman_shackles": 0.0269,
+  "modifier_shadow_shaman_voodoo": 0.0164,
+  "modifier_shredder_chakram_debuff": 0.0093,
+  "modifier_shredder_chakram_disarm": 0.0093,
+  "modifier_shredder_whirling_death_debuff": 0.0093,
+  "modifier_shukuchi_slow": 0.0115,
+  "modifier_silence": 0.0654,
+  "modifier_silencer_brain_drain": 0.0156,
+  "modifier_silencer_curse_of_the_silent": 0.0117,
+  "modifier_silencer_last_word_disarm": 0.0195,
+  "modifier_skywrath_mage_ancient_seal": 0.0161,
+  "modifier_skywrath_mage_arcana_kill_effect": 0.0082,
+  "modifier_skywrath_mage_arcane_bolt_lifesteal": 0.0195,
+  "modifier_skywrath_mage_concussive_shot_slow": 0.0391,
+  "modifier_skywrath_mage_shield_barrier": 0.0187,
+  "modifier_slardar_amplify_damage": 0.0054,
+  "modifier_slardar_seaborn_sentinel_river": 0.0054,
+  "modifier_slark_essence_shift": 0.0215,
+  "modifier_slark_essence_shift_debuff_counter": 0.0246,
+  "modifier_slark_saltwater_shiv": 0.0215,
+  "modifier_slark_saltwater_shiv_effect": 0.0215,
+  "modifier_slark_shadow_dance": 0.0093,
+  "modifier_slark_shadow_dance_passive_regen": 0.0108,
+  "modifier_slithereen_crush": 0.0054,
+  "modifier_smoke_of_deceit": 0.1149,
+  "modifier_snapfire_lil_shredder_buff": 0.0117,
+  "modifier_snapfire_lil_shredder_debuff": 0.0117,
+  "modifier_snapfire_magma_burn_slow": 0.0054,
+  "modifier_snapfire_mortimer_kisses": 0.0054,
+  "modifier_snapfire_scatterblast_slow": 0.0117,
+  "modifier_sniper_assassinate": 0.0093,
+  "modifier_sniper_headshot_slow": 0.0469,
+  "modifier_sniper_shrapnel_slow": 0.043,
+  "modifier_sniper_take_aim_bonus": 0.0312,
+  "modifier_spectre_spectral_dagger": 0.0082,
+  "modifier_spectre_spectral_dagger_in_path": 0.0082,
+  "modifier_spirit_breaker_bulldoze": 0.0082,
+  "modifier_spirit_breaker_charge_of_darkness": 0.0082,
+  "modifier_spirit_breaker_charge_of_darkness_target": 0.0082,
+  "modifier_storm_spirit_ball_lightning": 0.069,
+  "modifier_storm_spirit_electric_vortex_pull": 0.0575,
+  "modifier_storm_spirit_galvanized": 0.1379,
+  "modifier_storm_spirit_overload": 0.1379,
+  "modifier_storm_spirit_overload_debuff": 0.1379,
+  "modifier_stunned": 1.0,
+  "modifier_sven_warcry": 0.0082,
+  "modifier_tango_heal": 1.0,
+  "modifier_techies_reactive_tazer": 0.023,
+  "modifier_techies_reactive_tazer_disarmed": 0.043,
+  "modifier_techies_sticky_bomb_slow": 0.023,
+  "modifier_techies_sticky_bomb_slow_secondary": 0.023,
+  "modifier_teleporting": 0.8033,
+  "modifier_tidehunter_anchor_smash": 0.0078,
+  "modifier_tinker_laser_blind": 0.0187,
+  "modifier_tinker_rearm": 0.028,
+  "modifier_tiny_avalanche_stun": 0.0164,
+  "modifier_tiny_toss_tree_bonus": 0.0164,
+  "modifier_tiny_tree_grab": 0.0164,
+  "modifier_tornado_tempest_debuff": 0.0115,
+  "modifier_tower_aura_bonus": 1.0,
+  "modifier_treant_living_armor": 0.0164,
+  "modifier_tusk_tag_team": 0.023,
+  "modifier_tusk_tag_team_attack_slow": 0.0269,
+  "modifier_tusk_tag_team_slow": 0.023,
+  "modifier_underlord_portal_buff": 0.0164,
+  "modifier_vengefulspirit_command_aura_effect": 0.0115,
+  "modifier_vengefulspirit_wave_of_terror": 0.0195,
+  "modifier_venomancer_poison_sting": 0.0108,
+  "modifier_venomancer_poison_sting_ward": 0.0269,
+  "modifier_venomancer_snakebite": 0.0054,
+  "modifier_venomancer_venomous_gale": 0.0161,
+  "modifier_viper_corrosive_skin_slow": 0.0093,
+  "modifier_viper_nethertoxin": 0.0117,
+  "modifier_viper_poison_attack_slow": 0.0117,
+  "modifier_viper_viper_strike_slow": 0.0078,
+  "modifier_visage_grave_chill_buff": 0.0093,
+  "modifier_visage_grave_chill_debuff": 0.0187,
+  "modifier_visage_silent_as_the_grave": 0.0093,
+  "modifier_visage_silent_as_the_grave_bonus": 0.0093,
+  "modifier_void_spirit_aether_remnant_pull": 0.8972,
+  "modifier_void_spirit_astral_step_debuff": 0.3645,
+  "modifier_void_spirit_resonant_pulse_physical_buff": 0.9813,
+  "modifier_warlock_fatal_bonds": 0.0093,
+  "modifier_warlock_shadow_word": 0.0164,
+  "modifier_weaver_swarm_debuff": 0.0054,
+  "modifier_weaver_threads_of_fate_established": 0.0115,
+  "modifier_windrunner_powershot_slow": 0.0654,
+  "modifier_windrunner_shackle_shot": 0.0246,
+  "modifier_windrunner_tailwind_counter": 0.0234,
+  "modifier_windrunner_windrun": 0.0234,
+  "modifier_winter_wyvern_arctic_burn_flight": 0.0054,
+  "modifier_winter_wyvern_arctic_burn_slow": 0.0187,
+  "modifier_winter_wyvern_cold_embrace": 0.0115,
+  "modifier_winter_wyvern_splinter_blast_slow": 0.0108,
+  "modifier_wisp_overcharge": 0.0108,
+  "modifier_wisp_spirits": 0.0108,
+  "modifier_wisp_tether": 0.0108,
+  "modifier_wisp_tether_cooldown": 0.0108,
+  "modifier_wisp_tether_haste": 0.0108,
+  "modifier_wisp_tether_slow": 0.0108,
+  "modifier_zuus_static_field_slow": 0.0374
+ },
+ "kinds": {
+  "modifier_abaddon_aphotic_shield": [
+   "foe"
+  ],
+  "modifier_abaddon_borrowed_time": [
+   "foe"
+  ],
+  "modifier_abaddon_frostmourne_buff": [
+   "foe",
+   "self"
+  ],
+  "modifier_abaddon_frostmourne_debuff_bonus": [
+   "t"
+  ],
+  "modifier_abaddon_mist_coil_effect": [
+   "self"
+  ],
+  "modifier_alchemist_acid_spray": [
+   "c",
+   "self"
+  ],
+  "modifier_alchemist_corrosive_weaponry_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_alchemist_goblins_greed": [
+   "foe"
+  ],
+  "modifier_alchemist_unstable_concoction": [
+   "foe"
+  ],
+  "modifier_ancient_apparition_bone_chill_debuff": [
+   "foe",
+   "self"
+  ],
+  "modifier_ancient_rock_golem_weakening": [
+   "foe",
+   "self"
+  ],
+  "modifier_ancientapparition_coldfeet_freeze": [
+   "foe"
+  ],
+  "modifier_antimage_persectur_slow": [
+   "foe"
+  ],
+  "modifier_arc_warden_flux": [
+   "self"
+  ],
+  "modifier_arc_warden_magnetic_field_attack_speed": [
+   "c",
+   "foe"
+  ],
+  "modifier_arc_warden_magnetic_field_evasion": [
+   "c",
+   "foe"
+  ],
+  "modifier_arc_warden_spark_wraith_purge": [
+   "c",
+   "self"
+  ],
+  "modifier_armor_per_barracks": [
+   "t"
+  ],
+  "modifier_axe_battle_hunger": [
+   "foe"
+  ],
+  "modifier_axe_berserkers_call": [
+   "foe",
+   "self"
+  ],
+  "modifier_bane_enfeeble_effect": [
+   "foe",
+   "self"
+  ],
+  "modifier_bane_ichor_of_nyctasha_debuff": [
+   "foe",
+   "self"
+  ],
+  "modifier_bane_nightmare": [
+   "foe",
+   "self"
+  ],
+  "modifier_bane_nightmare_invulnerable": [
+   "foe",
+   "self"
+  ],
+  "modifier_bashed": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_batrider_displacement_buff": [
+   "foe"
+  ],
+  "modifier_batrider_firefly": [
+   "foe"
+  ],
+  "modifier_batrider_flaming_lasso": [
+   "self"
+  ],
+  "modifier_batrider_flaming_lasso_self": [
+   "foe"
+  ],
+  "modifier_batrider_sticky_napalm": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_beastmaster_axe_stack_counter": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_beastmaster_boar_poison_effect": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_beastmaster_inner_beast": [
+   "foe"
+  ],
+  "modifier_beastmaster_primal_roar_slow": [
+   "c"
+  ],
+  "modifier_beastmaster_primal_roar_speed": [
+   "foe"
+  ],
+  "modifier_black_drake_magic_amplification": [
+   "foe",
+   "self"
+  ],
+  "modifier_blight_stone_buff": [
+   "c",
+   "foe",
+   "self",
+   "t"
+  ],
+  "modifier_bloodseeker_bloodrage": [
+   "foe"
+  ],
+  "modifier_bloodseeker_rupture": [
+   "self"
+  ],
+  "modifier_bloodseeker_thirst_speed": [
+   "foe"
+  ],
+  "modifier_bloodseeker_thirst_vision": [
+   "foe",
+   "self"
+  ],
+  "modifier_bottle_regeneration": [
+   "foe",
+   "self"
+  ],
+  "modifier_bounty_hunter_big_game_hunter_tracks": [
+   "foe",
+   "self"
+  ],
+  "modifier_bounty_hunter_wind_walk_slow": [
+   "foe",
+   "self"
+  ],
+  "modifier_break": [
+   "self"
+  ],
+  "modifier_brewmaster_cinder_brew": [
+   "foe"
+  ],
+  "modifier_brewmaster_drunken_brawler_brewed_up": [
+   "foe"
+  ],
+  "modifier_brewmaster_drunken_brawler_brewed_up_hangover": [
+   "foe"
+  ],
+  "modifier_brewmaster_liquid_courage_passive": [
+   "foe"
+  ],
+  "modifier_brewmaster_thunder_clap": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_broodmother_incapacitating_bite_orb": [
+   "c",
+   "self"
+  ],
+  "modifier_broodmother_insatiable_hunger": [
+   "foe"
+  ],
+  "modifier_broodmother_insatiable_hunger_aura": [
+   "foe"
+  ],
+  "modifier_broodmother_poison_sting_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_broodmother_spawn_spiderite_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_broodmother_spawn_spiderlings": [
+   "c",
+   "self"
+  ],
+  "modifier_broodmother_spawn_spiderlings_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_broodmother_spiders_milk_heal": [
+   "foe"
+  ],
+  "modifier_broodmother_spin_web": [
+   "foe"
+  ],
+  "modifier_centaur_khan_endurance_aura_bonus": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_chaos_knight_reality_rift_debuff": [
+   "self"
+  ],
+  "modifier_chen_divine_favor": [
+   "foe"
+  ],
+  "modifier_chen_penitence": [
+   "foe",
+   "self"
+  ],
+  "modifier_chen_penitence_attack_speed_buff": [
+   "foe",
+   "t"
+  ],
+  "modifier_chilling_touch_super_slow": [
+   "foe",
+   "self"
+  ],
+  "modifier_clarity_potion": [
+   "foe",
+   "self"
+  ],
+  "modifier_clinkz_death_pact": [
+   "foe"
+  ],
+  "modifier_clinkz_infernal_shred_armor_piercing": [
+   "c",
+   "self",
+   "t"
+  ],
+  "modifier_clinkz_strafe": [
+   "foe"
+  ],
+  "modifier_clinkz_wind_walk": [
+   "foe"
+  ],
+  "modifier_cold_feet": [
+   "foe",
+   "self"
+  ],
+  "modifier_creep_bonus_xp": [
+   "c"
+  ],
+  "modifier_crystal_maiden_brilliance_aura_effect": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_crystal_maiden_crystal_nova": [
+   "c",
+   "foe"
+  ],
+  "modifier_crystal_maiden_crystal_nova_barrier": [
+   "foe"
+  ],
+  "modifier_crystal_maiden_frostbite": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_dark_seer_ion_shell": [
+   "c",
+   "foe"
+  ],
+  "modifier_dark_seer_surge": [
+   "foe"
+  ],
+  "modifier_dark_seer_vacuum": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_dark_troll_warlord_ensnare": [
+   "foe",
+   "self"
+  ],
+  "modifier_dark_willow_bramble_maze": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_dark_willow_cursed_crown": [
+   "foe",
+   "self"
+  ],
+  "modifier_dawnbreaker_converge": [
+   "c",
+   "self"
+  ],
+  "modifier_dawnbreaker_fire_wreath_attack_bonus": [
+   "foe"
+  ],
+  "modifier_dawnbreaker_fire_wreath_caster": [
+   "foe"
+  ],
+  "modifier_dawnbreaker_fire_wreath_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_dawnbreaker_fire_wreath_smash_stun": [
+   "c",
+   "self"
+  ],
+  "modifier_dawnbreaker_luminosity_attack_buff": [
+   "foe"
+  ],
+  "modifier_dawnbreaker_solar_guardian_disable": [
+   "foe"
+  ],
+  "modifier_dazzle_innate_weave_armor_counter": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_dazzle_poison_touch": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_dazzle_shallow_grave": [
+   "foe",
+   "self"
+  ],
+  "modifier_death_prophet_exorcism": [
+   "foe"
+  ],
+  "modifier_death_prophet_spirit_siphon": [
+   "foe"
+  ],
+  "modifier_death_prophet_spirit_siphon_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_disruptor_thunder_strike": [
+   "foe",
+   "self"
+  ],
+  "modifier_doom_bringer_infernal_blade_burn": [
+   "foe"
+  ],
+  "modifier_doom_bringer_lvl_pain_debuff": [
+   "foe"
+  ],
+  "modifier_dragon_knight_corrosive_breath_dot": [
+   "c",
+   "self",
+   "t"
+  ],
+  "modifier_dragon_knight_dragon_form": [
+   "foe"
+  ],
+  "modifier_dragon_knight_frost_breath_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_dragonknight_breathefire_reduction": [
+   "c",
+   "self"
+  ],
+  "modifier_drow_ranger_frost_arrows_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_drow_ranger_marksmanship_aura_bonus": [
+   "c",
+   "foe"
+  ],
+  "modifier_drow_ranger_multishot": [
+   "foe"
+  ],
+  "modifier_drow_ranger_wave_of_silence_buff": [
+   "foe"
+  ],
+  "modifier_drowranger_wave_of_silence": [
+   "c",
+   "self"
+  ],
+  "modifier_earth_spirit_boulder_smash": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_earth_spirit_boulder_smash_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_earth_spirit_geomagnetic_grip_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_earth_spirit_magnetize": [
+   "c",
+   "self"
+  ],
+  "modifier_earthshaker_enchant_totem": [
+   "foe",
+   "self"
+  ],
+  "modifier_earthshaker_fissure_stun": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_eimermole_miners": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_eimermole_miners_slam_slow": [
+   "foe",
+   "self"
+  ],
+  "modifier_elder_titan_echo_stomp": [
+   "c",
+   "foe"
+  ],
+  "modifier_elder_titan_natural_order_armor": [
+   "c"
+  ],
+  "modifier_elder_titan_natural_order_magic_resistance": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_ember_spirit_fire_remnant": [
+   "foe"
+  ],
+  "modifier_ember_spirit_fire_remnant_timer": [
+   "foe"
+  ],
+  "modifier_ember_spirit_flame_guard": [
+   "foe"
+  ],
+  "modifier_ember_spirit_flame_guard_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_ember_spirit_immolation_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_ember_spirit_searing_chains": [
+   "c",
+   "self"
+  ],
+  "modifier_ember_spirit_sleight_of_fist_caster": [
+   "foe"
+  ],
+  "modifier_enchantress_enchant_slow": [
+   "foe",
+   "self"
+  ],
+  "modifier_enchantress_natures_attendants": [
+   "foe"
+  ],
+  "modifier_enchantress_untouchable_slow": [
+   "c"
+  ],
+  "modifier_enigma_event_horizon_aura_effect": [
+   "c",
+   "self"
+  ],
+  "modifier_enigma_malefice": [
+   "self"
+  ],
+  "modifier_enraged_wildkin_hurricane": [
+   "foe"
+  ],
+  "modifier_enraged_wildkin_toughness_aura_bonus": [
+   "c",
+   "self"
+  ],
+  "modifier_flagbearer_creep_aura_effect": [
+   "c"
+  ],
+  "modifier_flamebreak_damage": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_flask_healing": [
+   "foe",
+   "self"
+  ],
+  "modifier_forest_troll_high_priest_heal_amp_bonus": [
+   "c",
+   "self"
+  ],
+  "modifier_forest_troll_high_priest_mana_aura_bonus": [
+   "foe"
+  ],
+  "modifier_forged_spirit_melting_strike_debuff": [
+   "foe",
+   "self"
+  ],
+  "modifier_fountain_aura_buff": [
+   "foe",
+   "self"
+  ],
+  "modifier_fountain_glyph": [
+   "c",
+   "t"
+  ],
+  "modifier_ghost_frost_attack_slow": [
+   "self"
+  ],
+  "modifier_giant_wolf_intimidate": [
+   "foe",
+   "self"
+  ],
+  "modifier_grimstroke_dark_artistry_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_grimstroke_ink_creature_debuff": [
+   "foe",
+   "self"
+  ],
+  "modifier_grimstroke_ink_trail_debuff": [
+   "c",
+   "foe",
+   "self",
+   "t"
+  ],
+  "modifier_grimstroke_spirit_walk_buff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_hoodwink_acorn_shot_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_huskar_berserkers_blood": [
+   "foe"
+  ],
+  "modifier_huskar_burning_spear_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_huskar_inner_fire_disarm": [
+   "c",
+   "self"
+  ],
+  "modifier_huskar_inner_fire_knockback": [
+   "c",
+   "self"
+  ],
+  "modifier_huskar_life_break_charge": [
+   "foe"
+  ],
+  "modifier_ice_vortex": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_invisible": [
+   "foe",
+   "self"
+  ],
+  "modifier_invoke_bonuses": [
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_alacrity": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_chaos_meteor_burn": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_cold_snap": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_deafening_blast_disarm": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_deafening_blast_knockback": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_exort_instance": [
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_ghost_walk_enemy": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_ghost_walk_self": [
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_ice_wall_slow_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_quas_instance": [
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_tornado": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_invoker_wex_instance": [
+   "foe",
+   "self"
+  ],
+  "modifier_invulnerable": [
+   "t"
+  ],
+  "modifier_item_ash_legion_shield": [
+   "foe"
+  ],
+  "modifier_item_blood_grenade_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_item_bloodslinger_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_item_dustofappearance": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_item_headdress_aura": [
+   "foe",
+   "self"
+  ],
+  "modifier_item_kobold_cup": [
+   "foe"
+  ],
+  "modifier_item_phase_boots_active": [
+   "foe",
+   "self"
+  ],
+  "modifier_item_polliwog_charm_buff": [
+   "foe",
+   "self"
+  ],
+  "modifier_item_ring_of_basilius_effect": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_item_soul_ring_buff": [
+   "foe",
+   "self"
+  ],
+  "modifier_item_urn_damage": [
+   "foe",
+   "self"
+  ],
+  "modifier_item_urn_heal": [
+   "foe",
+   "self"
+  ],
+  "modifier_jakiro_double_trouble": [
+   "foe"
+  ],
+  "modifier_jakiro_dual_breath_burn": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_jakiro_dual_breath_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_jakiro_ice_path_stun": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_jakiro_liquid_fire_burn": [
+   "c",
+   "self",
+   "t"
+  ],
+  "modifier_jakiro_liquid_ice_debuff": [
+   "foe",
+   "self"
+  ],
+  "modifier_keeper_of_the_light_spirit_form": [
+   "foe"
+  ],
+  "modifier_kez_echo_slash_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_kez_falcon_rush": [
+   "foe"
+  ],
+  "modifier_kez_grappling_claw_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_kez_katana_bleed": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_kez_katana_shard_debuff": [
+   "self"
+  ],
+  "modifier_kez_shodo_sai_mark": [
+   "self"
+  ],
+  "modifier_kez_shodo_sai_parry": [
+   "foe"
+  ],
+  "modifier_kez_switch_weapons_flutter_katana": [
+   "foe"
+  ],
+  "modifier_kez_switch_weapons_flutter_sai": [
+   "foe"
+  ],
+  "modifier_kobold_taskmaster_speed_aura_bonus": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_kunkka_ghost_ship_damage_absorb": [
+   "foe"
+  ],
+  "modifier_kunkka_ghost_ship_damage_delay": [
+   "foe"
+  ],
+  "modifier_kunkka_tidebringer": [
+   "foe"
+  ],
+  "modifier_kunkka_torrent": [
+   "c",
+   "self"
+  ],
+  "modifier_kunkka_torrent_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_kunkka_x_marks_the_spot": [
+   "foe",
+   "self"
+  ],
+  "modifier_largo_catchy_lick_buff": [
+   "foe"
+  ],
+  "modifier_largo_frogstomp_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_legion_commander_intimidate_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_legion_commander_moment_of_courage": [
+   "foe"
+  ],
+  "modifier_legion_commander_moment_of_courage_lifesteal": [
+   "foe"
+  ],
+  "modifier_legion_commander_outfight_them_buff": [
+   "foe"
+  ],
+  "modifier_legion_commander_overwhelming_odds": [
+   "foe"
+  ],
+  "modifier_legion_commander_press_the_attack": [
+   "foe"
+  ],
+  "modifier_leshrac_diabolic_edict": [
+   "foe"
+  ],
+  "modifier_leshrac_lightning_storm_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_leshrac_pulse_nova": [
+   "foe"
+  ],
+  "modifier_lich_frost_shield": [
+   "foe",
+   "self"
+  ],
+  "modifier_lich_frost_shield_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_lich_frostnova_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_lich_sinister_gaze": [
+   "foe",
+   "self"
+  ],
+  "modifier_lina_fiery_soul": [
+   "foe"
+  ],
+  "modifier_lina_laguna_blade": [
+   "self"
+  ],
+  "modifier_lina_slow_burn": [
+   "c",
+   "self"
+  ],
+  "modifier_lion_finger_of_death_kill_counter": [
+   "foe"
+  ],
+  "modifier_lion_impale": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_lion_to_hell_and_back_respawn_buff": [
+   "foe"
+  ],
+  "modifier_lion_voodoo": [
+   "foe",
+   "self"
+  ],
+  "modifier_lone_druid_entangle_counter": [
+   "self"
+  ],
+  "modifier_lone_druid_savage_roar": [
+   "self"
+  ],
+  "modifier_lone_druid_spirit_bear_entangle": [
+   "foe"
+  ],
+  "modifier_lone_druid_spirit_bear_entangle_effect": [
+   "c",
+   "self"
+  ],
+  "modifier_lone_druid_spirit_link": [
+   "foe"
+  ],
+  "modifier_luna_lunar_blessing_aura": [
+   "foe",
+   "self"
+  ],
+  "modifier_lycan_feral_impulse": [
+   "foe"
+  ],
+  "modifier_lycan_howl": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_lycan_pack_hunter_marked": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_magnataur_empower": [
+   "foe"
+  ],
+  "modifier_magnataur_reverse_polarity": [
+   "self"
+  ],
+  "modifier_magnataur_reverse_polarity_stun": [
+   "self"
+  ],
+  "modifier_magnataur_shockwave": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_magnataur_skewer_slow": [
+   "self"
+  ],
+  "modifier_maledict": [
+   "foe",
+   "self"
+  ],
+  "modifier_marci_bodyguard_self": [
+   "foe"
+  ],
+  "modifier_marci_bodyguarded": [
+   "foe",
+   "self"
+  ],
+  "modifier_marci_companion_run_ally_movespeed": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_marci_dispose_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_marci_unleash": [
+   "foe"
+  ],
+  "modifier_marci_unleash_flurry": [
+   "foe"
+  ],
+  "modifier_marci_unleash_flurry_cooldown": [
+   "foe"
+  ],
+  "modifier_marci_unleash_flurry_pulse_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_meepo_earthbind": [
+   "c",
+   "self"
+  ],
+  "modifier_meepo_geostrike_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_monkey_king_boundless_strike_stun": [
+   "c",
+   "self"
+  ],
+  "modifier_monkey_king_fur_army_bonus_damage": [
+   "foe"
+  ],
+  "modifier_monkey_king_quadruple_tap_bonuses": [
+   "foe"
+  ],
+  "modifier_monkey_king_quadruple_tap_counter": [
+   "self"
+  ],
+  "modifier_monkey_king_spring_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_monkey_king_transform": [
+   "foe"
+  ],
+  "modifier_morphling_adaptive_strike": [
+   "c",
+   "self"
+  ],
+  "modifier_morphling_morph_agi": [
+   "foe"
+  ],
+  "modifier_morphling_morph_str": [
+   "foe"
+  ],
+  "modifier_mudgolem_cloak_aura_bonus": [
+   "foe"
+  ],
+  "modifier_necrolyte_ghost_shroud_active": [
+   "foe"
+  ],
+  "modifier_necrolyte_ghost_shroud_aura_effect": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_necrolyte_heartstopper_aura": [
+   "foe"
+  ],
+  "modifier_necrolyte_heartstopper_aura_effect": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_necrolyte_reapers_scythe": [
+   "self"
+  ],
+  "modifier_necrolyte_reapers_scythe_respawn_time": [
+   "foe"
+  ],
+  "modifier_necrolyte_sadist_counter": [
+   "foe"
+  ],
+  "modifier_nevermore_necromastery": [
+   "foe"
+  ],
+  "modifier_nevermore_presence": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_nevermore_presence_aura": [
+   "foe"
+  ],
+  "modifier_nevermore_requiem_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_nevermore_shadowraze_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_night_stalker_crippling_fear": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_night_stalker_crippling_fear_aura": [
+   "foe"
+  ],
+  "modifier_night_stalker_void": [
+   "foe",
+   "self"
+  ],
+  "modifier_nyx_assassin_impale": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_nyx_assassin_scarab_metabolism": [
+   "foe"
+  ],
+  "modifier_nyx_assassin_spiked_carapace": [
+   "foe"
+  ],
+  "modifier_nyx_assassin_vendetta": [
+   "foe"
+  ],
+  "modifier_obsidian_destroyer_astral_imprisonment_prison": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_obsidian_destroyer_equilibrium_barrier": [
+   "foe"
+  ],
+  "modifier_obsidian_destroyer_equilibrium_buff_counter": [
+   "foe"
+  ],
+  "modifier_obsidian_destroyer_equilibrium_debuff_counter": [
+   "self"
+  ],
+  "modifier_odobenus_blight_debuff": [
+   "foe",
+   "self"
+  ],
+  "modifier_ogre_magi_bloodlust": [
+   "foe",
+   "self"
+  ],
+  "modifier_ogre_magi_ignite": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_ogre_seal_pup_disapproval": [
+   "foe",
+   "self"
+  ],
+  "modifier_omniknight_degen_aura_effect": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_omniknight_hammer_of_purity_bomb": [
+   "c",
+   "self"
+  ],
+  "modifier_omniknight_martyr": [
+   "foe",
+   "self"
+  ],
+  "modifier_oracle_fates_edict": [
+   "foe",
+   "self"
+  ],
+  "modifier_oracle_fortunes_end_purge": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_oracle_purifying_flames": [
+   "foe",
+   "self"
+  ],
+  "modifier_orb_of_corrosion_debuff": [
+   "c",
+   "foe",
+   "self",
+   "t"
+  ],
+  "modifier_orb_of_frost_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_pangolier_fortune_favors_the_bold_effect": [
+   "c",
+   "self"
+  ],
+  "modifier_pangolier_gyroshell": [
+   "foe"
+  ],
+  "modifier_pangolier_gyroshell_ricochet": [
+   "foe"
+  ],
+  "modifier_pangolier_luckyshot_disarm": [
+   "c",
+   "self"
+  ],
+  "modifier_pangolier_shield_crash_buff": [
+   "foe"
+  ],
+  "modifier_pangolier_swashbuckle_attack": [
+   "foe"
+  ],
+  "modifier_pangolier_swashbuckle_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_path_movespeed": [
+   "foe",
+   "self"
+  ],
+  "modifier_phantom_assassin_blur_active": [
+   "foe"
+  ],
+  "modifier_phantom_assassin_blurred": [
+   "foe"
+  ],
+  "modifier_phantom_assassin_stiflingdagger": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_phoenix_dying_light_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_phoenix_fire_spirit_burn": [
+   "c",
+   "self"
+  ],
+  "modifier_phoenix_fire_spirit_count": [
+   "foe"
+  ],
+  "modifier_phoenix_icarus_dive_burn": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_phoenix_sun_ray_blind": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_polar_furbolg_ursa_warrior_thunder_clap": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_primal_beast_onslaught_movement_adjustable": [
+   "foe"
+  ],
+  "modifier_primal_beast_onslaught_windup": [
+   "foe"
+  ],
+  "modifier_primal_beast_roared_self": [
+   "foe"
+  ],
+  "modifier_primal_beast_trample": [
+   "foe"
+  ],
+  "modifier_primal_beast_uproar": [
+   "foe"
+  ],
+  "modifier_primal_beast_uproar_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_puck_coiled": [
+   "self"
+  ],
+  "modifier_puck_phase_shift": [
+   "foe"
+  ],
+  "modifier_pudge_dismember": [
+   "self"
+  ],
+  "modifier_pudge_flesh_heap_block": [
+   "foe"
+  ],
+  "modifier_pudge_innate_graft_flesh": [
+   "foe"
+  ],
+  "modifier_pudge_meat_hook": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_pudge_meat_hook_reveal": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_pudge_rot": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_pugna_decrepify": [
+   "foe",
+   "self"
+  ],
+  "modifier_pugna_life_drain_caster": [
+   "foe"
+  ],
+  "modifier_pugna_nether_ward_aura": [
+   "self"
+  ],
+  "modifier_queenofpain_shadow_strike": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_queenofpain_sonic_wave_damage": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_rattletrap_rocket_flare_slow": [
+   "foe",
+   "self"
+  ],
+  "modifier_razor_eye_of_the_storm": [
+   "foe"
+  ],
+  "modifier_razor_eye_of_the_storm_armor": [
+   "c",
+   "self"
+  ],
+  "modifier_razor_plasma_field_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_razor_static_link_buff": [
+   "foe"
+  ],
+  "modifier_razor_static_link_debuff": [
+   "foe",
+   "self"
+  ],
+  "modifier_riki_blinkstrike_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_riki_smoke_screen": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_ringmaster_impalement_bleed": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_ringmaster_the_box_buff": [
+   "self"
+  ],
+  "modifier_ringmaster_whoopee_cushion_debuff": [
+   "foe",
+   "self"
+  ],
+  "modifier_rubick_curiosity_from_heroes_tracker": [
+   "foe"
+  ],
+  "modifier_rubick_fade_bolt_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_rubick_spell_steal": [
+   "foe"
+  ],
+  "modifier_rubick_telekinesis": [
+   "foe",
+   "self"
+  ],
+  "modifier_rubick_telekinesis_stun": [
+   "foe",
+   "self"
+  ],
+  "modifier_rune_arcane": [
+   "foe",
+   "self"
+  ],
+  "modifier_rune_doubledamage": [
+   "foe",
+   "self"
+  ],
+  "modifier_rune_haste": [
+   "foe",
+   "self"
+  ],
+  "modifier_rune_invis": [
+   "foe",
+   "self"
+  ],
+  "modifier_rune_regen": [
+   "foe",
+   "self"
+  ],
+  "modifier_rune_shield": [
+   "foe",
+   "self"
+  ],
+  "modifier_sand_king_caustic_finale_orb": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_sand_king_epicenter": [
+   "foe",
+   "self"
+  ],
+  "modifier_sand_king_epicenter_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_sand_king_scorpion_strike_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_sandking_impale": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_satyr_trickster_purge": [
+   "foe",
+   "self"
+  ],
+  "modifier_shadow_demon_disruption": [
+   "foe",
+   "self"
+  ],
+  "modifier_shadow_demon_disseminate": [
+   "foe"
+  ],
+  "modifier_shadow_demon_menace_crushed": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_shadow_demon_shadow_poison": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_shadow_shaman_shackles": [
+   "foe",
+   "self"
+  ],
+  "modifier_shadow_shaman_voodoo": [
+   "foe",
+   "self"
+  ],
+  "modifier_shredder_chakram_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_shredder_chakram_disarm": [
+   "foe"
+  ],
+  "modifier_shredder_whirling_death_debuff": [
+   "self"
+  ],
+  "modifier_shukuchi_slow": [
+   "foe",
+   "self"
+  ],
+  "modifier_silence": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_silencer_brain_drain": [
+   "foe"
+  ],
+  "modifier_silencer_curse_of_the_silent": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_silencer_last_word_disarm": [
+   "foe",
+   "self"
+  ],
+  "modifier_skywrath_mage_ancient_seal": [
+   "foe",
+   "self"
+  ],
+  "modifier_skywrath_mage_arcana_kill_effect": [
+   "self"
+  ],
+  "modifier_skywrath_mage_arcane_bolt_lifesteal": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_skywrath_mage_concussive_shot_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_skywrath_mage_shield_barrier": [
+   "foe"
+  ],
+  "modifier_slardar_amplify_damage": [
+   "self"
+  ],
+  "modifier_slardar_seaborn_sentinel_river": [
+   "foe"
+  ],
+  "modifier_slark_essence_shift": [
+   "foe"
+  ],
+  "modifier_slark_essence_shift_debuff_counter": [
+   "foe",
+   "self"
+  ],
+  "modifier_slark_saltwater_shiv": [
+   "foe"
+  ],
+  "modifier_slark_saltwater_shiv_effect": [
+   "foe",
+   "self"
+  ],
+  "modifier_slark_shadow_dance": [
+   "foe"
+  ],
+  "modifier_slark_shadow_dance_passive_regen": [
+   "foe"
+  ],
+  "modifier_slithereen_crush": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_smoke_of_deceit": [
+   "foe",
+   "self"
+  ],
+  "modifier_snapfire_lil_shredder_buff": [
+   "foe"
+  ],
+  "modifier_snapfire_lil_shredder_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_snapfire_magma_burn_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_snapfire_mortimer_kisses": [
+   "foe"
+  ],
+  "modifier_snapfire_scatterblast_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_sniper_assassinate": [
+   "self"
+  ],
+  "modifier_sniper_headshot_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_sniper_shrapnel_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_sniper_take_aim_bonus": [
+   "foe"
+  ],
+  "modifier_spectre_spectral_dagger": [
+   "foe",
+   "self"
+  ],
+  "modifier_spectre_spectral_dagger_in_path": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_spirit_breaker_bulldoze": [
+   "foe"
+  ],
+  "modifier_spirit_breaker_charge_of_darkness": [
+   "foe"
+  ],
+  "modifier_spirit_breaker_charge_of_darkness_target": [
+   "foe"
+  ],
+  "modifier_storm_spirit_ball_lightning": [
+   "foe"
+  ],
+  "modifier_storm_spirit_electric_vortex_pull": [
+   "c",
+   "self"
+  ],
+  "modifier_storm_spirit_galvanized": [
+   "foe"
+  ],
+  "modifier_storm_spirit_overload": [
+   "foe"
+  ],
+  "modifier_storm_spirit_overload_debuff": [
+   "c",
+   "self"
+  ],
+  "modifier_stunned": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_sven_warcry": [
+   "foe"
+  ],
+  "modifier_tango_heal": [
+   "foe",
+   "self"
+  ],
+  "modifier_techies_reactive_tazer": [
+   "foe",
+   "self"
+  ],
+  "modifier_techies_reactive_tazer_disarmed": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_techies_sticky_bomb_slow": [
+   "foe",
+   "self"
+  ],
+  "modifier_techies_sticky_bomb_slow_secondary": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_teleporting": [
+   "foe",
+   "self"
+  ],
+  "modifier_tidehunter_anchor_smash": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_tinker_laser_blind": [
+   "c",
+   "self"
+  ],
+  "modifier_tinker_rearm": [
+   "foe"
+  ],
+  "modifier_tiny_avalanche_stun": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_tiny_toss_tree_bonus": [
+   "foe"
+  ],
+  "modifier_tiny_tree_grab": [
+   "foe"
+  ],
+  "modifier_tornado_tempest_debuff": [
+   "foe",
+   "self"
+  ],
+  "modifier_tower_aura_bonus": [
+   "foe",
+   "self"
+  ],
+  "modifier_treant_living_armor": [
+   "foe",
+   "self",
+   "t"
+  ],
+  "modifier_tusk_tag_team": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_tusk_tag_team_attack_slow": [
+   "foe",
+   "self"
+  ],
+  "modifier_tusk_tag_team_slow": [
+   "foe",
+   "self"
+  ],
+  "modifier_underlord_portal_buff": [
+   "foe",
+   "self"
+  ],
+  "modifier_vengefulspirit_command_aura_effect": [
+   "foe",
+   "self"
+  ],
+  "modifier_vengefulspirit_wave_of_terror": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_venomancer_poison_sting": [
+   "foe"
+  ],
+  "modifier_venomancer_poison_sting_ward": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_venomancer_snakebite": [
+   "foe",
+   "self"
+  ],
+  "modifier_venomancer_venomous_gale": [
+   "foe"
+  ],
+  "modifier_viper_corrosive_skin_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_viper_nethertoxin": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_viper_poison_attack_slow": [
+   "c",
+   "self"
+  ],
+  "modifier_viper_viper_strike_slow": [
+   "self"
+  ],
+  "modifier_visage_grave_chill_buff": [
+   "foe"
+  ],
+  "modifier_visage_grave_chill_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_visage_silent_as_the_grave": [
+   "foe"
+  ],
+  "modifier_visage_silent_as_the_grave_bonus": [
+   "foe"
+  ],
+  "modifier_void_spirit_aether_remnant_pull": [
+   "foe",
+   "self"
+  ],
+  "modifier_void_spirit_astral_step_debuff": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_void_spirit_resonant_pulse_physical_buff": [
+   "foe",
+   "self"
+  ],
+  "modifier_warlock_fatal_bonds": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_warlock_shadow_word": [
+   "foe",
+   "self"
+  ],
+  "modifier_weaver_swarm_debuff": [
+   "c",
+   "foe"
+  ],
+  "modifier_weaver_threads_of_fate_established": [
+   "foe",
+   "self"
+  ],
+  "modifier_windrunner_powershot_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_windrunner_shackle_shot": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_windrunner_tailwind_counter": [
+   "foe"
+  ],
+  "modifier_windrunner_windrun": [
+   "foe"
+  ],
+  "modifier_winter_wyvern_arctic_burn_flight": [
+   "foe"
+  ],
+  "modifier_winter_wyvern_arctic_burn_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_winter_wyvern_cold_embrace": [
+   "foe",
+   "self"
+  ],
+  "modifier_winter_wyvern_splinter_blast_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_wisp_overcharge": [
+   "c",
+   "foe"
+  ],
+  "modifier_wisp_spirits": [
+   "foe"
+  ],
+  "modifier_wisp_tether": [
+   "foe"
+  ],
+  "modifier_wisp_tether_cooldown": [
+   "foe"
+  ],
+  "modifier_wisp_tether_haste": [
+   "c",
+   "self"
+  ],
+  "modifier_wisp_tether_slow": [
+   "c",
+   "foe",
+   "self"
+  ],
+  "modifier_zuus_static_field_slow": [
+   "c",
+   "foe",
+   "self"
+  ]
+ },
+ "dropped": {
+  "modifier_dragon_knight_dragon_blood": "the bot API never lists it, the replay has it every step",
+  "modifier_backdoor_protection_active": "constant on every tower (no information) or missing from the replay stream at game start",
+  "modifier_tower_aura": "constant on every tower (no information) or missing from the replay stream at game start",
+  "modifier_tower_truesight_aura": "constant on every tower (no information) or missing from the replay stream at game start"
+ },
+ "mod_kinds": [
+  "timed",
+  "permanent",
+  "aura"
+ ],
+ "mod_kind": {
+  "modifier_abaddon_aphotic_shield": "timed",
+  "modifier_abaddon_borrowed_time": "timed",
+  "modifier_abaddon_frostmourne_buff": "timed",
+  "modifier_abaddon_frostmourne_debuff_bonus": "timed",
+  "modifier_abaddon_mist_coil_effect": "timed",
+  "modifier_alchemist_acid_spray": "aura",
+  "modifier_alchemist_corrosive_weaponry_debuff": "timed",
+  "modifier_alchemist_goblins_greed": "permanent",
+  "modifier_alchemist_unstable_concoction": "permanent",
+  "modifier_ancient_apparition_bone_chill_debuff": "timed",
+  "modifier_ancient_rock_golem_weakening": "aura",
+  "modifier_ancientapparition_coldfeet_freeze": "timed",
+  "modifier_antimage_persectur_slow": "timed",
+  "modifier_arc_warden_flux": "timed",
+  "modifier_arc_warden_magnetic_field_attack_speed": "aura",
+  "modifier_arc_warden_magnetic_field_evasion": "aura",
+  "modifier_arc_warden_spark_wraith_purge": "timed",
+  "modifier_armor_per_barracks": "permanent",
+  "modifier_axe_battle_hunger": "timed",
+  "modifier_axe_berserkers_call": "timed",
+  "modifier_bane_enfeeble_effect": "timed",
+  "modifier_bane_ichor_of_nyctasha_debuff": "permanent",
+  "modifier_bane_nightmare": "timed",
+  "modifier_bane_nightmare_invulnerable": "timed",
+  "modifier_bashed": "timed",
+  "modifier_batrider_displacement_buff": "timed",
+  "modifier_batrider_firefly": "timed",
+  "modifier_batrider_flaming_lasso": "timed",
+  "modifier_batrider_flaming_lasso_self": "timed",
+  "modifier_batrider_sticky_napalm": "timed",
+  "modifier_beastmaster_axe_stack_counter": "timed",
+  "modifier_beastmaster_boar_poison_effect": "timed",
+  "modifier_beastmaster_inner_beast": "aura",
+  "modifier_beastmaster_primal_roar_slow": "timed",
+  "modifier_beastmaster_primal_roar_speed": "timed",
+  "modifier_black_drake_magic_amplification": "aura",
+  "modifier_blight_stone_buff": "timed",
+  "modifier_bloodseeker_bloodrage": "timed",
+  "modifier_bloodseeker_rupture": "timed",
+  "modifier_bloodseeker_thirst_speed": "permanent",
+  "modifier_bloodseeker_thirst_vision": "permanent",
+  "modifier_bottle_regeneration": "timed",
+  "modifier_bounty_hunter_big_game_hunter_tracks": "aura",
+  "modifier_bounty_hunter_wind_walk_slow": "timed",
+  "modifier_break": "timed",
+  "modifier_brewmaster_cinder_brew": "timed",
+  "modifier_brewmaster_drunken_brawler_brewed_up": "timed",
+  "modifier_brewmaster_drunken_brawler_brewed_up_hangover": "timed",
+  "modifier_brewmaster_liquid_courage_passive": "timed",
+  "modifier_brewmaster_thunder_clap": "timed",
+  "modifier_broodmother_incapacitating_bite_orb": "timed",
+  "modifier_broodmother_insatiable_hunger": "aura",
+  "modifier_broodmother_insatiable_hunger_aura": "timed",
+  "modifier_broodmother_poison_sting_debuff": "timed",
+  "modifier_broodmother_spawn_spiderite_debuff": "timed",
+  "modifier_broodmother_spawn_spiderlings": "timed",
+  "modifier_broodmother_spawn_spiderlings_slow": "timed",
+  "modifier_broodmother_spiders_milk_heal": "timed",
+  "modifier_broodmother_spin_web": "permanent",
+  "modifier_centaur_khan_endurance_aura_bonus": "aura",
+  "modifier_chaos_knight_reality_rift_debuff": "timed",
+  "modifier_chen_divine_favor": "aura",
+  "modifier_chen_penitence": "timed",
+  "modifier_chen_penitence_attack_speed_buff": "timed",
+  "modifier_chilling_touch_super_slow": "timed",
+  "modifier_clarity_potion": "timed",
+  "modifier_clinkz_death_pact": "timed",
+  "modifier_clinkz_infernal_shred_armor_piercing": "timed",
+  "modifier_clinkz_strafe": "timed",
+  "modifier_clinkz_wind_walk": "timed",
+  "modifier_cold_feet": "permanent",
+  "modifier_creep_bonus_xp": "permanent",
+  "modifier_crystal_maiden_brilliance_aura_effect": "aura",
+  "modifier_crystal_maiden_crystal_nova": "timed",
+  "modifier_crystal_maiden_crystal_nova_barrier": "timed",
+  "modifier_crystal_maiden_frostbite": "timed",
+  "modifier_dark_seer_ion_shell": "timed",
+  "modifier_dark_seer_surge": "timed",
+  "modifier_dark_seer_vacuum": "timed",
+  "modifier_dark_troll_warlord_ensnare": "timed",
+  "modifier_dark_willow_bramble_maze": "timed",
+  "modifier_dark_willow_cursed_crown": "timed",
+  "modifier_dawnbreaker_converge": "timed",
+  "modifier_dawnbreaker_fire_wreath_attack_bonus": "permanent",
+  "modifier_dawnbreaker_fire_wreath_caster": "permanent",
+  "modifier_dawnbreaker_fire_wreath_slow": "timed",
+  "modifier_dawnbreaker_fire_wreath_smash_stun": "timed",
+  "modifier_dawnbreaker_luminosity_attack_buff": "permanent",
+  "modifier_dawnbreaker_solar_guardian_disable": "timed",
+  "modifier_dazzle_innate_weave_armor_counter": "timed",
+  "modifier_dazzle_poison_touch": "timed",
+  "modifier_dazzle_shallow_grave": "timed",
+  "modifier_death_prophet_exorcism": "timed",
+  "modifier_death_prophet_spirit_siphon": "timed",
+  "modifier_death_prophet_spirit_siphon_slow": "timed",
+  "modifier_disruptor_thunder_strike": "timed",
+  "modifier_doom_bringer_infernal_blade_burn": "timed",
+  "modifier_doom_bringer_lvl_pain_debuff": "timed",
+  "modifier_dragon_knight_corrosive_breath_dot": "timed",
+  "modifier_dragon_knight_dragon_form": "timed",
+  "modifier_dragon_knight_frost_breath_slow": "timed",
+  "modifier_dragonknight_breathefire_reduction": "timed",
+  "modifier_drow_ranger_frost_arrows_slow": "timed",
+  "modifier_drow_ranger_marksmanship_aura_bonus": "aura",
+  "modifier_drow_ranger_multishot": "timed",
+  "modifier_drow_ranger_wave_of_silence_buff": "timed",
+  "modifier_drowranger_wave_of_silence": "timed",
+  "modifier_earth_spirit_boulder_smash": "timed",
+  "modifier_earth_spirit_boulder_smash_debuff": "timed",
+  "modifier_earth_spirit_geomagnetic_grip_debuff": "timed",
+  "modifier_earth_spirit_magnetize": "timed",
+  "modifier_earthshaker_enchant_totem": "timed",
+  "modifier_earthshaker_fissure_stun": "timed",
+  "modifier_eimermole_miners": "aura",
+  "modifier_eimermole_miners_slam_slow": "timed",
+  "modifier_elder_titan_echo_stomp": "timed",
+  "modifier_elder_titan_natural_order_armor": "timed",
+  "modifier_elder_titan_natural_order_magic_resistance": "timed",
+  "modifier_ember_spirit_fire_remnant": "permanent",
+  "modifier_ember_spirit_fire_remnant_timer": "timed",
+  "modifier_ember_spirit_flame_guard": "timed",
+  "modifier_ember_spirit_flame_guard_debuff": "timed",
+  "modifier_ember_spirit_immolation_debuff": "aura",
+  "modifier_ember_spirit_searing_chains": "timed",
+  "modifier_ember_spirit_sleight_of_fist_caster": "permanent",
+  "modifier_enchantress_enchant_slow": "timed",
+  "modifier_enchantress_natures_attendants": "timed",
+  "modifier_enchantress_untouchable_slow": "permanent",
+  "modifier_enigma_event_horizon_aura_effect": "aura",
+  "modifier_enigma_malefice": "timed",
+  "modifier_enraged_wildkin_hurricane": "timed",
+  "modifier_enraged_wildkin_toughness_aura_bonus": "aura",
+  "modifier_flagbearer_creep_aura_effect": "aura",
+  "modifier_flamebreak_damage": "timed",
+  "modifier_flask_healing": "timed",
+  "modifier_forest_troll_high_priest_heal_amp_bonus": "aura",
+  "modifier_forest_troll_high_priest_mana_aura_bonus": "aura",
+  "modifier_forged_spirit_melting_strike_debuff": "timed",
+  "modifier_fountain_aura_buff": "timed",
+  "modifier_fountain_glyph": "timed",
+  "modifier_ghost_frost_attack_slow": "timed",
+  "modifier_giant_wolf_intimidate": "timed",
+  "modifier_grimstroke_dark_artistry_slow": "timed",
+  "modifier_grimstroke_ink_creature_debuff": "timed",
+  "modifier_grimstroke_ink_trail_debuff": "timed",
+  "modifier_grimstroke_spirit_walk_buff": "timed",
+  "modifier_hoodwink_acorn_shot_slow": "timed",
+  "modifier_huskar_berserkers_blood": "aura",
+  "modifier_huskar_burning_spear_debuff": "timed",
+  "modifier_huskar_inner_fire_disarm": "timed",
+  "modifier_huskar_inner_fire_knockback": "timed",
+  "modifier_huskar_life_break_charge": "timed",
+  "modifier_ice_vortex": "aura",
+  "modifier_invisible": "timed",
+  "modifier_invoke_bonuses": "permanent",
+  "modifier_invoker_alacrity": "timed",
+  "modifier_invoker_chaos_meteor_burn": "timed",
+  "modifier_invoker_cold_snap": "timed",
+  "modifier_invoker_deafening_blast_disarm": "timed",
+  "modifier_invoker_deafening_blast_knockback": "timed",
+  "modifier_invoker_exort_instance": "permanent",
+  "modifier_invoker_ghost_walk_enemy": "aura",
+  "modifier_invoker_ghost_walk_self": "timed",
+  "modifier_invoker_ice_wall_slow_debuff": "timed",
+  "modifier_invoker_quas_instance": "permanent",
+  "modifier_invoker_tornado": "timed",
+  "modifier_invoker_wex_instance": "permanent",
+  "modifier_invulnerable": "permanent",
+  "modifier_item_ash_legion_shield": "timed",
+  "modifier_item_blood_grenade_debuff": "timed",
+  "modifier_item_bloodslinger_debuff": "timed",
+  "modifier_item_dustofappearance": "timed",
+  "modifier_item_headdress_aura": "aura",
+  "modifier_item_kobold_cup": "timed",
+  "modifier_item_phase_boots_active": "timed",
+  "modifier_item_polliwog_charm_buff": "timed",
+  "modifier_item_ring_of_basilius_effect": "aura",
+  "modifier_item_soul_ring_buff": "timed",
+  "modifier_item_urn_damage": "timed",
+  "modifier_item_urn_heal": "timed",
+  "modifier_jakiro_double_trouble": "permanent",
+  "modifier_jakiro_dual_breath_burn": "timed",
+  "modifier_jakiro_dual_breath_slow": "timed",
+  "modifier_jakiro_ice_path_stun": "timed",
+  "modifier_jakiro_liquid_fire_burn": "timed",
+  "modifier_jakiro_liquid_ice_debuff": "timed",
+  "modifier_keeper_of_the_light_spirit_form": "timed",
+  "modifier_kez_echo_slash_slow": "timed",
+  "modifier_kez_falcon_rush": "timed",
+  "modifier_kez_grappling_claw_slow": "timed",
+  "modifier_kez_katana_bleed": "timed",
+  "modifier_kez_katana_shard_debuff": "timed",
+  "modifier_kez_shodo_sai_mark": "timed",
+  "modifier_kez_shodo_sai_parry": "timed",
+  "modifier_kez_switch_weapons_flutter_katana": "permanent",
+  "modifier_kez_switch_weapons_flutter_sai": "timed",
+  "modifier_kobold_taskmaster_speed_aura_bonus": "aura",
+  "modifier_kunkka_ghost_ship_damage_absorb": "timed",
+  "modifier_kunkka_ghost_ship_damage_delay": "timed",
+  "modifier_kunkka_tidebringer": "permanent",
+  "modifier_kunkka_torrent": "timed",
+  "modifier_kunkka_torrent_slow": "timed",
+  "modifier_kunkka_x_marks_the_spot": "timed",
+  "modifier_largo_catchy_lick_buff": "timed",
+  "modifier_largo_frogstomp_debuff": "aura",
+  "modifier_legion_commander_intimidate_slow": "timed",
+  "modifier_legion_commander_moment_of_courage": "permanent",
+  "modifier_legion_commander_moment_of_courage_lifesteal": "timed",
+  "modifier_legion_commander_outfight_them_buff": "timed",
+  "modifier_legion_commander_overwhelming_odds": "timed",
+  "modifier_legion_commander_press_the_attack": "timed",
+  "modifier_leshrac_diabolic_edict": "timed",
+  "modifier_leshrac_lightning_storm_slow": "timed",
+  "modifier_leshrac_pulse_nova": "permanent",
+  "modifier_lich_frost_shield": "timed",
+  "modifier_lich_frost_shield_slow": "timed",
+  "modifier_lich_frostnova_slow": "timed",
+  "modifier_lich_sinister_gaze": "timed",
+  "modifier_lina_fiery_soul": "timed",
+  "modifier_lina_laguna_blade": "timed",
+  "modifier_lina_slow_burn": "timed",
+  "modifier_lion_finger_of_death_kill_counter": "permanent",
+  "modifier_lion_impale": "timed",
+  "modifier_lion_to_hell_and_back_respawn_buff": "timed",
+  "modifier_lion_voodoo": "timed",
+  "modifier_lone_druid_entangle_counter": "timed",
+  "modifier_lone_druid_savage_roar": "timed",
+  "modifier_lone_druid_spirit_bear_entangle": "timed",
+  "modifier_lone_druid_spirit_bear_entangle_effect": "timed",
+  "modifier_lone_druid_spirit_link": "permanent",
+  "modifier_luna_lunar_blessing_aura": "aura",
+  "modifier_lycan_feral_impulse": "aura",
+  "modifier_lycan_howl": "timed",
+  "modifier_lycan_pack_hunter_marked": "timed",
+  "modifier_magnataur_empower": "timed",
+  "modifier_magnataur_reverse_polarity": "timed",
+  "modifier_magnataur_reverse_polarity_stun": "timed",
+  "modifier_magnataur_shockwave": "timed",
+  "modifier_magnataur_skewer_slow": "timed",
+  "modifier_maledict": "timed",
+  "modifier_marci_bodyguard_self": "permanent",
+  "modifier_marci_bodyguarded": "timed",
+  "modifier_marci_companion_run_ally_movespeed": "timed",
+  "modifier_marci_dispose_debuff": "timed",
+  "modifier_marci_unleash": "timed",
+  "modifier_marci_unleash_flurry": "permanent",
+  "modifier_marci_unleash_flurry_cooldown": "timed",
+  "modifier_marci_unleash_flurry_pulse_debuff": "timed",
+  "modifier_meepo_earthbind": "timed",
+  "modifier_meepo_geostrike_debuff": "timed",
+  "modifier_monkey_king_boundless_strike_stun": "timed",
+  "modifier_monkey_king_fur_army_bonus_damage": "permanent",
+  "modifier_monkey_king_quadruple_tap_bonuses": "timed",
+  "modifier_monkey_king_quadruple_tap_counter": "timed",
+  "modifier_monkey_king_spring_slow": "timed",
+  "modifier_monkey_king_transform": "permanent",
+  "modifier_morphling_adaptive_strike": "timed",
+  "modifier_morphling_morph_agi": "permanent",
+  "modifier_morphling_morph_str": "permanent",
+  "modifier_mudgolem_cloak_aura_bonus": "aura",
+  "modifier_necrolyte_ghost_shroud_active": "timed",
+  "modifier_necrolyte_ghost_shroud_aura_effect": "aura",
+  "modifier_necrolyte_heartstopper_aura": "permanent",
+  "modifier_necrolyte_heartstopper_aura_effect": "aura",
+  "modifier_necrolyte_reapers_scythe": "timed",
+  "modifier_necrolyte_reapers_scythe_respawn_time": "timed",
+  "modifier_necrolyte_sadist_counter": "timed",
+  "modifier_nevermore_necromastery": "permanent",
+  "modifier_nevermore_presence": "aura",
+  "modifier_nevermore_presence_aura": "permanent",
+  "modifier_nevermore_requiem_slow": "timed",
+  "modifier_nevermore_shadowraze_debuff": "timed",
+  "modifier_night_stalker_crippling_fear": "aura",
+  "modifier_night_stalker_crippling_fear_aura": "timed",
+  "modifier_night_stalker_void": "timed",
+  "modifier_nyx_assassin_impale": "timed",
+  "modifier_nyx_assassin_scarab_metabolism": "permanent",
+  "modifier_nyx_assassin_spiked_carapace": "timed",
+  "modifier_nyx_assassin_vendetta": "timed",
+  "modifier_obsidian_destroyer_astral_imprisonment_prison": "timed",
+  "modifier_obsidian_destroyer_equilibrium_barrier": "timed",
+  "modifier_obsidian_destroyer_equilibrium_buff_counter": "timed",
+  "modifier_obsidian_destroyer_equilibrium_debuff_counter": "timed",
+  "modifier_odobenus_blight_debuff": "timed",
+  "modifier_ogre_magi_bloodlust": "timed",
+  "modifier_ogre_magi_ignite": "timed",
+  "modifier_ogre_seal_pup_disapproval": "aura",
+  "modifier_omniknight_degen_aura_effect": "timed",
+  "modifier_omniknight_hammer_of_purity_bomb": "timed",
+  "modifier_omniknight_martyr": "timed",
+  "modifier_oracle_fates_edict": "timed",
+  "modifier_oracle_fortunes_end_purge": "timed",
+  "modifier_oracle_purifying_flames": "timed",
+  "modifier_orb_of_corrosion_debuff": "timed",
+  "modifier_orb_of_frost_debuff": "timed",
+  "modifier_pangolier_fortune_favors_the_bold_effect": "aura",
+  "modifier_pangolier_gyroshell": "timed",
+  "modifier_pangolier_gyroshell_ricochet": "permanent",
+  "modifier_pangolier_luckyshot_disarm": "timed",
+  "modifier_pangolier_shield_crash_buff": "timed",
+  "modifier_pangolier_swashbuckle_attack": "permanent",
+  "modifier_pangolier_swashbuckle_slow": "timed",
+  "modifier_path_movespeed": "permanent",
+  "modifier_phantom_assassin_blur_active": "timed",
+  "modifier_phantom_assassin_blurred": "timed",
+  "modifier_phantom_assassin_stiflingdagger": "timed",
+  "modifier_phoenix_dying_light_debuff": "aura",
+  "modifier_phoenix_fire_spirit_burn": "timed",
+  "modifier_phoenix_fire_spirit_count": "timed",
+  "modifier_phoenix_icarus_dive_burn": "timed",
+  "modifier_phoenix_sun_ray_blind": "timed",
+  "modifier_polar_furbolg_ursa_warrior_thunder_clap": "timed",
+  "modifier_primal_beast_onslaught_movement_adjustable": "timed",
+  "modifier_primal_beast_onslaught_windup": "timed",
+  "modifier_primal_beast_roared_self": "timed",
+  "modifier_primal_beast_trample": "timed",
+  "modifier_primal_beast_uproar": "timed",
+  "modifier_primal_beast_uproar_slow": "timed",
+  "modifier_puck_coiled": "timed",
+  "modifier_puck_phase_shift": "timed",
+  "modifier_pudge_dismember": "timed",
+  "modifier_pudge_flesh_heap_block": "timed",
+  "modifier_pudge_innate_graft_flesh": "permanent",
+  "modifier_pudge_meat_hook": "permanent",
+  "modifier_pudge_meat_hook_reveal": "timed",
+  "modifier_pudge_rot": "aura",
+  "modifier_pugna_decrepify": "timed",
+  "modifier_pugna_life_drain_caster": "timed",
+  "modifier_pugna_nether_ward_aura": "aura",
+  "modifier_queenofpain_shadow_strike": "timed",
+  "modifier_queenofpain_sonic_wave_damage": "timed",
+  "modifier_rattletrap_rocket_flare_slow": "timed",
+  "modifier_razor_eye_of_the_storm": "timed",
+  "modifier_razor_eye_of_the_storm_armor": "timed",
+  "modifier_razor_plasma_field_slow": "timed",
+  "modifier_razor_static_link_buff": "timed",
+  "modifier_razor_static_link_debuff": "timed",
+  "modifier_riki_blinkstrike_slow": "timed",
+  "modifier_riki_smoke_screen": "aura",
+  "modifier_ringmaster_impalement_bleed": "timed",
+  "modifier_ringmaster_the_box_buff": "timed",
+  "modifier_ringmaster_whoopee_cushion_debuff": "aura",
+  "modifier_rubick_curiosity_from_heroes_tracker": "permanent",
+  "modifier_rubick_fade_bolt_debuff": "timed",
+  "modifier_rubick_spell_steal": "timed",
+  "modifier_rubick_telekinesis": "timed",
+  "modifier_rubick_telekinesis_stun": "timed",
+  "modifier_rune_arcane": "timed",
+  "modifier_rune_doubledamage": "timed",
+  "modifier_rune_haste": "timed",
+  "modifier_rune_invis": "timed",
+  "modifier_rune_regen": "timed",
+  "modifier_rune_shield": "timed",
+  "modifier_sand_king_caustic_finale_orb": "timed",
+  "modifier_sand_king_epicenter": "permanent",
+  "modifier_sand_king_epicenter_slow": "timed",
+  "modifier_sand_king_scorpion_strike_slow": "timed",
+  "modifier_sandking_impale": "timed",
+  "modifier_satyr_trickster_purge": "timed",
+  "modifier_shadow_demon_disruption": "timed",
+  "modifier_shadow_demon_disseminate": "timed",
+  "modifier_shadow_demon_menace_crushed": "timed",
+  "modifier_shadow_demon_shadow_poison": "timed",
+  "modifier_shadow_shaman_shackles": "timed",
+  "modifier_shadow_shaman_voodoo": "timed",
+  "modifier_shredder_chakram_debuff": "timed",
+  "modifier_shredder_chakram_disarm": "permanent",
+  "modifier_shredder_whirling_death_debuff": "timed",
+  "modifier_shukuchi_slow": "timed",
+  "modifier_silence": "timed",
+  "modifier_silencer_brain_drain": "permanent",
+  "modifier_silencer_curse_of_the_silent": "timed",
+  "modifier_silencer_last_word_disarm": "timed",
+  "modifier_skywrath_mage_ancient_seal": "timed",
+  "modifier_skywrath_mage_arcana_kill_effect": "timed",
+  "modifier_skywrath_mage_arcane_bolt_lifesteal": "timed",
+  "modifier_skywrath_mage_concussive_shot_slow": "timed",
+  "modifier_skywrath_mage_shield_barrier": "timed",
+  "modifier_slardar_amplify_damage": "timed",
+  "modifier_slardar_seaborn_sentinel_river": "permanent",
+  "modifier_slark_essence_shift": "timed",
+  "modifier_slark_essence_shift_debuff_counter": "timed",
+  "modifier_slark_saltwater_shiv": "permanent",
+  "modifier_slark_saltwater_shiv_effect": "timed",
+  "modifier_slark_shadow_dance": "timed",
+  "modifier_slark_shadow_dance_passive_regen": "permanent",
+  "modifier_slithereen_crush": "timed",
+  "modifier_smoke_of_deceit": "timed",
+  "modifier_snapfire_lil_shredder_buff": "timed",
+  "modifier_snapfire_lil_shredder_debuff": "timed",
+  "modifier_snapfire_magma_burn_slow": "timed",
+  "modifier_snapfire_mortimer_kisses": "timed",
+  "modifier_snapfire_scatterblast_slow": "timed",
+  "modifier_sniper_assassinate": "timed",
+  "modifier_sniper_headshot_slow": "timed",
+  "modifier_sniper_shrapnel_slow": "aura",
+  "modifier_sniper_take_aim_bonus": "timed",
+  "modifier_spectre_spectral_dagger": "timed",
+  "modifier_spectre_spectral_dagger_in_path": "timed",
+  "modifier_spirit_breaker_bulldoze": "timed",
+  "modifier_spirit_breaker_charge_of_darkness": "permanent",
+  "modifier_spirit_breaker_charge_of_darkness_target": "permanent",
+  "modifier_storm_spirit_ball_lightning": "permanent",
+  "modifier_storm_spirit_electric_vortex_pull": "timed",
+  "modifier_storm_spirit_galvanized": "permanent",
+  "modifier_storm_spirit_overload": "permanent",
+  "modifier_storm_spirit_overload_debuff": "timed",
+  "modifier_stunned": "timed",
+  "modifier_sven_warcry": "timed",
+  "modifier_tango_heal": "timed",
+  "modifier_techies_reactive_tazer": "timed",
+  "modifier_techies_reactive_tazer_disarmed": "timed",
+  "modifier_techies_sticky_bomb_slow": "permanent",
+  "modifier_techies_sticky_bomb_slow_secondary": "timed",
+  "modifier_teleporting": "timed",
+  "modifier_tidehunter_anchor_smash": "timed",
+  "modifier_tinker_laser_blind": "timed",
+  "modifier_tinker_rearm": "timed",
+  "modifier_tiny_avalanche_stun": "aura",
+  "modifier_tiny_toss_tree_bonus": "permanent",
+  "modifier_tiny_tree_grab": "permanent",
+  "modifier_tornado_tempest_debuff": "aura",
+  "modifier_tower_aura_bonus": "aura",
+  "modifier_treant_living_armor": "timed",
+  "modifier_tusk_tag_team": "aura",
+  "modifier_tusk_tag_team_attack_slow": "aura",
+  "modifier_tusk_tag_team_slow": "timed",
+  "modifier_underlord_portal_buff": "timed",
+  "modifier_vengefulspirit_command_aura_effect": "aura",
+  "modifier_vengefulspirit_wave_of_terror": "timed",
+  "modifier_venomancer_poison_sting": "timed",
+  "modifier_venomancer_poison_sting_ward": "timed",
+  "modifier_venomancer_snakebite": "timed",
+  "modifier_venomancer_venomous_gale": "timed",
+  "modifier_viper_corrosive_skin_slow": "timed",
+  "modifier_viper_nethertoxin": "aura",
+  "modifier_viper_poison_attack_slow": "timed",
+  "modifier_viper_viper_strike_slow": "timed",
+  "modifier_visage_grave_chill_buff": "timed",
+  "modifier_visage_grave_chill_debuff": "timed",
+  "modifier_visage_silent_as_the_grave": "timed",
+  "modifier_visage_silent_as_the_grave_bonus": "timed",
+  "modifier_void_spirit_aether_remnant_pull": "timed",
+  "modifier_void_spirit_astral_step_debuff": "timed",
+  "modifier_void_spirit_resonant_pulse_physical_buff": "timed",
+  "modifier_warlock_fatal_bonds": "timed",
+  "modifier_warlock_shadow_word": "timed",
+  "modifier_weaver_swarm_debuff": "permanent",
+  "modifier_weaver_threads_of_fate_established": "timed",
+  "modifier_windrunner_powershot_slow": "timed",
+  "modifier_windrunner_shackle_shot": "timed",
+  "modifier_windrunner_tailwind_counter": "timed",
+  "modifier_windrunner_windrun": "timed",
+  "modifier_winter_wyvern_arctic_burn_flight": "timed",
+  "modifier_winter_wyvern_arctic_burn_slow": "timed",
+  "modifier_winter_wyvern_cold_embrace": "timed",
+  "modifier_winter_wyvern_splinter_blast_slow": "timed",
+  "modifier_wisp_overcharge": "timed",
+  "modifier_wisp_spirits": "timed",
+  "modifier_wisp_tether": "permanent",
+  "modifier_wisp_tether_cooldown": "timed",
+  "modifier_wisp_tether_haste": "permanent",
+  "modifier_wisp_tether_slow": "timed",
+  "modifier_zuus_static_field_slow": "timed"
+ }
+}

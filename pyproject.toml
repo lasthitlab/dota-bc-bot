@@ -1,0 +1,40 @@
+[project]
+name = "dotabc"
+version = "0.1.0"
+description = "Behaviour cloning of a Dota 2 1v1 mid policy from human replays: data loader, model, training and export"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY.md"]
+requires-python = ">=3.12"
+dependencies = [
+    "jax==0.12.0",
+    "jaxlib==0.12.0",
+    "flax==0.12.12",
+    "numpy==2.5.4",
+    "pyarrow==26.0.0",
+    "ml-dtypes==0.6.0",
+    "opt-einsum==3.4.0",
+    "scipy==1.18.1",
+    "zstandard>=0.25.0",
+    "dotatables",
+]
+
+[project.optional-dependencies]
+# the CUDA build of jax, for a GPU box
+gpu = ["jax[cuda12]==0.12.0"]
+# Google Cloud Storage (only needed when --data / --labels use gs://)
+gcs = ["google-cloud-storage"]
+
+[tool.uv.sources]
+dotatables = { git = "https://github.com/lasthitlab/dota-tables", rev = "8797832b643d886d70005f469b282176009aac68" }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["dotabc", "dotapolicy"]
+include = ["dotabc/data/_expand_cpu.cpp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["dotabc", "dotapolicy", "tests", "docs", "configs", "pyproject.toml", "README.md", "LICENSE"]
